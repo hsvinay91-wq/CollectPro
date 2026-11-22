@@ -1079,6 +1079,29 @@ body.portal #app:has(.ek-plate)>*{margin-block:auto!important;margin-inline:auto
 body.portal #app:not(:has(.ek-plate))>*{margin-top:0!important}
 @media(max-height:720px){body.portal .ek-plate{padding:10px 12px}body.portal .ek-pl-logo{width:44px;height:44px}}
 </style>
+<style>
+/* ===== Gold rate strip ===== */
+.eka-gold-slot{min-width:0}
+.gold-strip{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 12px;border-radius:16px;border:1px solid rgba(242,185,59,.5);background:radial-gradient(120% 160% at 0% 0%,rgba(242,185,59,.22),transparent 55%),linear-gradient(135deg,#241A06,#0C1230 70%);box-shadow:0 12px 28px -14px rgba(242,185,59,.6),inset 0 1px 0 rgba(255,255,255,.12);color:#fff;font-family:inherit;text-align:left}
+.gold-strip.edit{cursor:pointer}.gold-strip.edit:active{transform:scale(.985)}
+.gold-strip:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,236,170,.2) 50%,transparent 60%);transform:translateX(-120%);animation:goldSheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes goldSheen{55%,100%{transform:translateX(120%)}}
+.gold-strip.empty{border-style:dashed;justify-content:center;color:#F2B93B;font-weight:700;font-size:13px;cursor:pointer;background:rgba(242,185,59,.06)}
+.gs-coin{width:28px;height:28px;flex:none;filter:drop-shadow(0 0 8px rgba(242,185,59,.6));animation:ekFloat 4s ease-in-out infinite}
+.gs-lab{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.gs-lab>div{min-width:0}.gs-lab b{display:block;font:700 13px/1.1 Cinzel,Georgia,serif;letter-spacing:.8px;color:#F8E7B0;white-space:nowrap}
+.gs-lab small{display:block;margin-top:3px;font-size:10px;color:#C9B06A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-col{flex:0 0 auto;border-left:1px solid rgba(242,185,59,.28);padding-left:10px;min-width:74px}
+.gs-col small{display:block;font:700 10px/1 Manrope,sans-serif;letter-spacing:1px;color:#F2B93B}
+.gs-col b{display:block;margin-top:3px;font:700 15px/1.1 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:#FFE08A}
+.gd{display:block;margin-top:2px;font-style:normal;font:700 10px/1 Manrope,sans-serif}.gd.up{color:#35E08A}.gd.dn{color:#FF6B7A}.gd.flat{color:#9AA6C7;font-weight:600}
+.gold-strip.stale{opacity:.85}
+.portal-gold{margin:0 0 12px}
+.eka-bar>*{order:5}.eka-hb{order:0}.eka-tt{order:1}.eka-gold-slot{order:2;flex:0 1 430px;margin-left:12px}
+@media(max-width:900px){body.adm .eka-bar{flex-wrap:wrap;row-gap:8px}.eka-gold-slot{order:-1;flex:0 0 100%;margin:0}.eka-tt{order:1}}
+@media(max-width:400px){.gs-col{min-width:64px;padding-left:8px}.gs-col b{font-size:13.5px}.gs-lab b{font-size:12px}.gold-strip{gap:8px;padding:7px 10px}.gs-coin{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.gold-strip:after,.gs-coin{animation:none}}
+</style>
 </head><body>
 <aside class="eka-side"><div class="eka-sb"><svg class="eka-big" viewBox="0 0 100 100" aria-hidden="true"><use href="#ekSym"/></svg><div class="eka-name">EKADHARA</div><div class="eka-sub"><i></i>FINANCIAL SERVICES<i></i></div><div class="eka-tag">One Trusted Financial Journey.</div></div><nav class="eka-nav" id="ekaNav"></nav><div class="eka-foot" id="ekaFoot"></div></aside><div class="eka-ov" onclick="ekaClose()"></div><nav class="eka-tabs" id="ekaTabs"></nav>
 <div class="wrap"><div class="eka-bar" id="ekaBar"></div>
@@ -1889,6 +1912,7 @@ function portalView(){
   var paidTarget=Math.round(Number(k.paid)||0), pendTarget=Math.round(Number(k.pend)||0);
   var completion=k.done?'<div class="completion-card"><div class="completion-icon">🎉</div><div><b>'+pt("completed")+'</b><div style="font-size:12px;color:var(--muted);margin-top:2px">'+(portalLang==="te"?"అభినందనలు! ఈ లోన్‌లో అన్ని వారాలు పూర్తయ్యాయి.":"Congratulations! All payable weeks are completed.")+'</div></div></div>':'';
   return '<div class="portal-page">'+
+  '<div class="eka-gold-slot portal-gold">'+goldHtml()+'</div>'+
   '<div class="hero portal-hero"><div class="hero-brand" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#ekSym"/></svg><div><b>EKADHARA</b><small>FINANCIAL SERVICES</small></div></div><div class="row"><div>'+
   '<div class="portal-welcome">'+pt("welcome")+' 👋</div>'+
   '<h1 class="portal-name">'+esc(c.name)+'</h1>'+
@@ -2073,13 +2097,13 @@ function ekaCur(){return DB.filter(function(c){return c.isActive!==false})}
 function ekaSearch(v){q=String(v||"").toLowerCase();if(location.hash==="#customers"&&$("lst"))list();else location.hash="#customers"}
 function ekaRemind(){var c=ekaCur().filter(function(c){return overdueSummary(c).count>0&&String(c.phone||"").replace(/\D/g,"").length>=10})[0];if(!c){alert("No overdue customers with a phone number.");return}window.open(wa(c,calc(c)),"_blank")}
 function ekaShell(){
- ekaSprite();document.body.classList.toggle("portal",!!(CUSTOMER_MODE||location.hash==="#portal"));var on=ekaAdm();document.body.classList.toggle("adm",on);if(!on)return;
+ ekaSprite();goldFetch();document.body.classList.toggle("portal",!!(CUSTOMER_MODE||location.hash==="#portal"));var on=ekaAdm();document.body.classList.toggle("adm",on);if(!on)return;
  var nav=$("ekaNav");
  if(nav&&!nav.innerHTML){
   nav.innerHTML=[["home","home","Dashboard","ekaGo('')"],["cust","users","Customers","ekaGo('#customers')"],["coll","layers","Collections","ekaGo('#collections')"],["rep","chart","Reports","ekaGo('#dashboard')"],["done","check","Completed","ekaGo('#completed')"],["set","gear","Settings","backup();ekaClose()"]].map(function(x){return '<a data-k="'+x[0]+'" onclick="'+x[3]+'">'+ekaIc(x[1],22)+'<span>'+x[2]+'</span></a>'}).join("");
   $("ekaFoot").innerHTML='<a onclick="portal()">'+ekaIc("users",18)+'<span>Customer Portal</span></a><a onclick="switchPortalMode()">'+ekaIc("gear",18)+'<span>Switch Portal Role</span></a>'+(cloudReady&&adminSession?'<a onclick="adminLogout()">'+ekaIc("out",18)+'<span>Logout</span></a>':'');
   $("ekaTabs").innerHTML=[["home","home","Home","ekaGo('')"],["cust","users","Customers","ekaGo('#customers')"],["add","plus","","custForm()"],["coll","layers","Collections","ekaGo('#collections')"],["menu","menu","Menu","document.body.classList.toggle('eka-open')"]].map(function(x){return '<a data-k="'+x[0]+'" class="'+(x[0]==="add"?"fab":"")+'" onclick="'+x[3]+'">'+ekaIc(x[1],x[0]==="add"?28:22)+(x[2]?'<span>'+x[2]+'</span>':"")+'</a>'}).join("");
-  $("ekaBar").innerHTML='<button class="eka-hb" onclick="document.body.classList.toggle(\'eka-open\')" aria-label="Menu">'+ekaIc("menu",26)+'</button><div class="eka-tt"><b id="ekaT"></b><small id="ekaS"></small></div><label class="eka-search">'+ekaIc("search",18)+'<input placeholder="Search customer, mobile or ID..." oninput="ekaSearch(this.value)"></label><button class="eka-bell" aria-label="Alerts" onclick="ekaRemind()">'+ekaIc("bell",20)+'<i></i></button><button class="btn pri eka-add" onclick="custForm()">+ Add</button><div class="eka-me"><i class="av">A</i><span>Admin</span></div>';
+  $("ekaBar").innerHTML='<div class="eka-gold-slot">'+goldHtml()+'</div><button class="eka-hb" onclick="document.body.classList.toggle(\'eka-open\')" aria-label="Menu">'+ekaIc("menu",26)+'</button><div class="eka-tt"><b id="ekaT"></b><small id="ekaS"></small></div><label class="eka-search">'+ekaIc("search",18)+'<input placeholder="Search customer, mobile or ID..." oninput="ekaSearch(this.value)"></label><button class="eka-bell" aria-label="Alerts" onclick="ekaRemind()">'+ekaIc("bell",20)+'<i></i></button><button class="btn pri eka-add" onclick="custForm()">+ Add</button><div class="eka-me"><i class="av">A</i><span>Admin</span></div>';
  }
  var h=location.hash,key,t;
  if(h===""||h==="#"){key="home";t=["Dashboard","Welcome back, Admin"]}
@@ -2103,6 +2127,43 @@ function ekaHome(){
  var Q=[["pri","plus","Add Customer","custForm()"]];
  return ekaBanner()+'<div class="kpis">'+K.map(function(x){return '<div class="kpi '+x[0]+'">'+ekaIc(x[1],40)+'<div><small>'+x[2]+'</small><b>'+x[3]+'</b></div></div>'}).join("")+'</div><div class="qa">'+Q.map(function(x){return '<button class="'+x[0]+'" onclick="'+x[3]+'">'+ekaIc(x[1],26)+'<span>'+x[2]+'</span></button>'}).join("")+'</div><div class="two">'+ekaRecent(5)+'</div>'}
 function ekaColl(){return '<div class="two coll">'+ekaRecent(200)+'</div>'}
+
+/* ===== Today's gold rate (Guntur) — admin updates it, customers see it live ===== */
+var GOLD={data:null,at:0};
+var GOLD_COIN='<svg class="gs-coin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#F2B93B" stroke="#B8741A" stroke-width="1.6"/><circle cx="16" cy="16" r="10.2" fill="none" stroke="#FFF1B0" stroke-width="1.2" opacity=".9"/><path d="M11.5 10.5h9M11.5 14h9M13 10.5c5.5 0 5.5 7 0 7l6.5 5" fill="none" stroke="#7A4C10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function goldInr(n){return "₹"+Math.round(Number(n)||0).toLocaleString("en-IN")}
+function goldCol(k,cur,prev){
+ var dl="";
+ if(prev!=null&&!isNaN(prev)){var d=Math.round(cur)-Math.round(prev);dl=d===0?'<i class="gd flat">no change</i>':'<i class="gd '+(d>0?"up":"dn")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(d).toLocaleString("en-IN")+'</i>'}
+ return '<div class="gs-col"><small>'+k+'</small><b>'+goldInr(cur)+'</b>'+dl+'</div>';
+}
+function goldHtml(){
+ var d=GOLD.data,admin=(typeof ekaAdm==="function")&&ekaAdm(),te=(typeof portalLang!=="undefined")&&portalLang==="te";
+ if(!d||!(d.rate24>0))return admin?'<button class="gold-strip empty" onclick="goldEdit()">'+GOLD_COIN+'<span>Set today\'s Guntur gold rate</span></button>':"";
+ var t=new Date(d.updated_at),sameDay=t.toDateString()===new Date().toDateString(),stale=(Date.now()-t.getTime())>30*36e5,
+  when=t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(sameDay?"":" · "+t.toLocaleDateString("en-IN",{day:"numeric",month:"short"}));
+ return '<div class="gold-strip'+(stale?" stale":"")+(admin?" edit":"")+'"'+(admin?' onclick="goldEdit()" title="Tap to update"':"")+'><div class="gs-lab">'+GOLD_COIN+'<div><b>'+(te?"గుంటూరు బంగారం":esc(d.city||"Guntur")+" Gold")+'</b><small>'+(te?"గ్రాముకు · ":"per gram · ")+when+(stale?(te?" · పాత రేటు":" · old rate"):"")+'</small></div></div>'+goldCol("24K",d.rate24,d.prev24)+goldCol("22K",d.rate22,d.prev22)+'</div>';
+}
+function goldPaint(){[].forEach.call(document.querySelectorAll(".eka-gold-slot"),function(el){el.innerHTML=goldHtml()})}
+function goldFetch(force){
+ if(typeof sb==="undefined"||!sb||!sb.from)return;
+ if(!force&&Date.now()-GOLD.at<30000)return;GOLD.at=Date.now();
+ sb.from("gold_rates").select("*").eq("id",1).maybeSingle().then(function(r){if(r&&!r.error&&r.data){GOLD.data=r.data;goldPaint()}},function(){});
+}
+function goldEdit(){
+ if(!ekaAdm())return;var d=GOLD.data||{};
+ open_('<div class="row"><div><h2>Today\'s gold rate · Guntur</h2><p style="color:var(--muted);font-size:13px">Enter the rate per 1 gram. Customers see it instantly in their portal.</p></div><button class="btn sm sp" onclick="close_()">Close</button></div><div class="fg">'+F("g24","24K · ₹ per gram","number",d.rate24||"",'min="1" step="1" inputmode="numeric"')+F("g22","22K · ₹ per gram","number",d.rate22||"",'min="1" step="1" inputmode="numeric"')+'</div><div class="row" style="margin-top:14px"><button class="btn" onclick="goldAuto22()">22K = 24K × 91.6%</button><button class="btn pri sp" onclick="goldSave()">Save rate</button></div><small id="gerr" style="display:block;margin-top:10px;color:var(--miss)"></small>');
+}
+function goldAuto22(){var v=+$("g24").value;if(v>0)$("g22").value=Math.round(v*0.916)}
+async function goldSave(){
+ var a=Math.round(+$("g24").value),b=Math.round(+$("g22").value),g=$("gerr");
+ if(!(a>0)||!(b>0)){g.textContent="Enter both rates (₹ per gram).";return}
+ var d=GOLD.data||null,newDay=!d||new Date(d.updated_at).toDateString()!==new Date().toDateString();
+ var row={id:1,city:"Guntur",rate24:a,rate22:b,prev24:newDay?(d?d.rate24:null):(d?d.prev24:null),prev22:newDay?(d?d.rate22:null):(d?d.prev22:null),updated_at:new Date().toISOString()};
+ var r=await sb.from("gold_rates").upsert(row);
+ if(r.error){g.textContent="Could not save: "+r.error.message+" — run gold-rate.sql in Supabase once.";return}
+ GOLD.data=row;goldPaint();close_();
+}
 
 function ekaSprite(){if(document.getElementById("ekSym"))return;var s=document.querySelector(".ek-mark svg");if(!s)return;var d=document.createElement("div");d.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ekSym" viewBox="0 0 100 100">'+s.innerHTML+'</symbol></svg>';document.body.insertBefore(d.firstChild,document.body.firstChild)}
 function render(){
@@ -2467,7 +2528,7 @@ function receiptCanvas(c,p,balance){
  var terms=businessTerms(c),summary=calc(c),weeks=Number(terms.weeks)||Number(c.weeks)||0,
  customerId=c.customerId||"—",wd=c.collectionWeekday==null?4:+c.collectionWeekday,
  due=p.dueDate||nextWeekDate(c.date,p.week,wd),dateDigits=String(p.date||"").replace(/\D/g,""),
- W=1080,H=1490,S=Math.min(3,Math.sqrt(14e6/(W*H))),cv=document.createElement("canvas");
+ W=1080,H=1324,S=Math.min(3,Math.sqrt(14e6/(W*H))),cv=document.createElement("canvas");
  cv.width=Math.round(W*S);cv.height=Math.round(H*S);
  var x=cv.getContext("2d");x.scale(S,S);
  var SERIF="Georgia,'Times New Roman','Noto Serif Telugu',serif",SANS="'Segoe UI',Roboto,'Noto Sans Telugu','Nirmala UI','Gautami','Telugu Sangam MN',sans-serif",NAVY="#0E1A45",
@@ -2506,27 +2567,22 @@ function receiptCanvas(c,p,balance){
  T("అందుకున్న మొత్తం",92,358,22,"#6F7890",600);
  T(inr(p.amt),92,446,88,NAVY,"700","left",SERIF);
  x.fillStyle=LG(92,0,232,0,GS);x.fillRect(92,466,140,6);
- T("వారం "+p.week+(weeks&&p.week<=weeks?" / "+weeks:" (బాకీ చెల్లింపు)")+"  ·  "+teDateStr(p.date)+" న చెల్లించారు",92,516,24,"#4A5570",500);
+ T(weeks+" వారాల్లో "+summary.paidW+" చెల్లించారు"+(summary.pendW>0?" · "+summary.pendW+" వారాలు మిగిలాయి":" · రుణం పూర్తయింది"),92,516,24,"#4A5570",600);
+ var nxt=weeks&&(p.week||0)<weeks?nextWeekDate(c.date,(p.week||0)+1,wd):"";if(nxt)T("తదుపరి గడువు: "+teDateStr(nxt),92,552,24,NAVY,700);
  x.beginPath();x.arc(934,410,46,0,7);x.fillStyle=LG(888,364,980,456,[[0,"#25C48F"],[1,"#0E8F63"]]);x.fill();
  x.strokeStyle="#fff";x.lineWidth=8;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(913,412);x.lineTo(929,429);x.lineTo(957,393);x.stroke();
  /* customer + payment info */
- var cy=548;RR(92,cy,896,200,24,"#F6F8FC","#E1E7F2",2);
+ var cy=590;RR(92,cy,896,200,24,"#F6F8FC","#E1E7F2",2);
  KV("కస్టమర్ పేరు",c.name||"Customer",120,cy+50,262,26);KV("కస్టమర్ ఐడి",customerId,412,cy+50,262);KV("ఫోన్ నంబర్",c.phone||"—",704,cy+50,262);
  x.fillStyle="#E1E7F2";x.fillRect(120,cy+100,840,1.5);
  KV("చెల్లింపు తేదీ",teDateStr(p.date),120,cy+142,262,24);KV("చెల్లింపు విధానం",teMethod(p.mode),412,cy+142,262,24);KV("గడువు తేదీ",due?teDateStr(due):"—",704,cy+142,262,24);
  /* summary */
- var ty=778;T("ఖాతా సారాంశం",92,ty+4,22,"#B07A12",700);
+ var ty=820;T("ఖాతా సారాంశం",92,ty+4,22,"#B07A12",700);
  var rows=[["మొత్తం చెల్లించాల్సినది",inr(summary.payable),0],["ఇప్పటివరకు చెల్లించినది",inr(summary.paid),0],["ఈ చెల్లింపు (వారం "+p.week+")",inr(p.amt),1],["మిగిలిన బాకీ",inr(balance),2]],RH=60;
  RP(92,ty+22,896,rows.length*RH,22);x.save();x.clip();
  rows.forEach(function(r,i){var ry=ty+22+i*RH;x.fillStyle=r[2]===2?LG(92,0,988,0,[[0,"#13204F"],[1,"#0A1236"]]):r[2]===1?"#FFF3CF":(i%2?"#F6F8FC":"#fff");x.fillRect(92,ry,896,RH);
   var dk=r[2]===2;T(r[0],120,ry+39,25,dk?"#F3EBD3":"#3A4560",r[2]?700:500);T(r[1],960,ry+40,dk?32:27,dk?"#FFD65C":NAVY,700,"right")});
  x.restore();RP(92,ty+22,896,rows.length*RH,22);x.strokeStyle="#E1E7F2";x.lineWidth=2;x.stroke();
- /* progress */
- var py=ty+22+rows.length*RH+28,pct=Math.max(0,Math.min(100,Number(summary.pct)||0));
- RR(92,py,896,182,24,"#F6F8FC","#E1E7F2",2);T("చెల్లింపు పురోగతి",120,py+42,22,"#B07A12",700);T(Math.round(pct)+"% పూర్తి",960,py+44,28,NAVY,700,"right",SERIF);
- RR(120,py+62,840,22,11,"#DFE5F1");if(pct>0)RR(120,py+62,Math.max(22,840*pct/100),22,11,LG(120,0,960,0,GS));
- T(weeks+" వారాల్లో "+summary.paidW+" చెల్లించారు"+(summary.pendW>0?" · "+summary.pendW+" వారాలు మిగిలాయి":" · రుణం పూర్తయింది"),120,py+124,23,"#4A5570",600);
- var nxt=weeks&&(p.week||0)<weeks?nextWeekDate(c.date,(p.week||0)+1,wd):"";if(nxt)T("తదుపరి గడువు: "+teDateStr(nxt),120,py+160,23,NAVY,700);
  /* footer */
  var fy=H-36-172;x.fillStyle=LG(0,fy,W,fy+172,[[0,"#13204F"],[1,"#050B22"]]);x.fillRect(36,fy,W-72,172);
  rg=x.createRadialGradient(120,fy+200,0,120,fy+200,400);rg.addColorStop(0,"rgba(242,185,59,.3)");rg.addColorStop(1,"rgba(242,185,59,0)");x.fillStyle=rg;x.fillRect(36,fy,W-72,172);
@@ -2540,7 +2596,7 @@ function receiptCanvas(c,p,balance){
 
 function loanSummaryCanvas(c){
  var k=calc(c),wd=c.collectionWeekday==null?4:+c.collectionWeekday,first=nextWeekDate(c.date,1,wd),last=nextWeekDate(c.date,c.weeks,wd);
- var W=1080,H=1760,S=Math.min(3,Math.sqrt(14e6/(W*H))),cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);var x=cv.getContext("2d");x.scale(S,S);
+ var W=1080,H=1548,S=Math.min(3,Math.sqrt(14e6/(W*H))),cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);var x=cv.getContext("2d");x.scale(S,S);
  var SERIF="Georgia,'Times New Roman','Noto Serif Telugu',serif",SANS="'Segoe UI',Roboto,'Noto Sans Telugu','Nirmala UI','Gautami',sans-serif",GS=[[0,"#FFF4BD"],[.28,"#FFD65C"],[.6,"#C98218"],[.85,"#F6C84D"],[1,"#FFF0A6"]];
  function T(t,px,py,size,col,wt,al,fam,ls,it){x.font=(it?"italic ":"")+(wt||400)+" "+size+"px "+(fam||SANS);x.fillStyle=col;x.textAlign=al||"left";try{x.letterSpacing=(ls||0)+"px"}catch(e){}x.fillText(String(t==null?"":t),px,py);try{x.letterSpacing="0px"}catch(e){}}
  function RP(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -2555,9 +2611,9 @@ function loanSummaryCanvas(c){
  RR(740,78,248,48,24,LG(740,78,988,126,[[0,"#E9B949"],[1,"#A96C12"]]));T("లోన్ ధృవీకరణ పత్రం",864,110,20,"#171326",700,"center");T("లోన్ సంఖ్య: "+String(c.loanId||c.customerId||"EK-LOAN"),988,166,17,"#fff",600,"right");T("కస్టమర్ కోసం లోన్ వివరాలు",84,270,23,"#F2B93B",700);x.fillStyle=LG(36,0,W,0,GS);x.fillRect(36,310,W-72,5);
  T("లోన్ మొత్తం",92,390,22,"#6F7890",600);T(inr(c.loan),92,485,88,"#101A40",700,"left",SERIF);T("మీ లోన్ వివరాలు మరియు తిరిగి చెల్లింపు షెడ్యూల్",92,530,23,"#4A5570",500);
  RR(92,570,896,178,24,"#F6F8FC","#E1E7F2",2);T("కస్టమర్ వివరాలు",120,610,22,"#B07A12",700);T("కస్టమర్ పేరు",120,650,17,"#6F7890",600);T(c.name||"—",120,686,26,"#101A40",700);T("కస్టమర్ ఐడి",500,650,17,"#6F7890",600);T(c.customerId||"—",500,686,25,"#101A40",700);T("ఫోన్ నంబర్",760,650,17,"#6F7890",600);T(c.phone||"—",760,686,23,"#101A40",700);
- T("లోన్ సారాంశం",92,800,23,"#B07A12",700);var ys=820;row("లోన్ మొత్తం",inr(c.loan),ys,false);row("ప్రారంభ కటింగ్ మొత్తం",inr(c.cutting||0),ys+72,false);row("కస్టమర్‌కు అందించిన నికర మొత్తం",inr(Math.max((+c.loan||0)-(+c.cutting||0),0)),ys+144,false);row("వారానికి చెల్లించాల్సిన మొత్తం",inr(c.perWeek),ys+216,false);row("మొత్తం వాయిదాలు",String(c.weeks)+" వారాలు",ys+288,false);row("మొత్తం చెల్లించాల్సిన మొత్తం",inr(k.payable),ys+360,true);
- var sy=ys+456;RR(92,sy,896,174,22,"#F6F8FC","#E1E7F2",2);T("తిరిగి చెల్లింపు షెడ్యూల్",120,sy+42,22,"#B07A12",700);T("చెల్లింపు రోజు",120,sy+84,17,"#6F7890",600);T("ప్రతి "+weekdayNameLocalized(wd,"te"),120,sy+122,24,"#101A40",700);T("మొదటి వాయిదా తేదీ",500,sy+84,17,"#6F7890",600);T(teDateStr(first),500,sy+122,23,"#101A40",700);T("చివరి వాయిదా తేదీ",760,sy+84,17,"#6F7890",600);T(teDateStr(last),760,sy+122,22,"#101A40",700);
- T("గమనిక: ప్రతి "+weekdayNameLocalized(wd,"te")+" రోజున "+inr(c.perWeek)+" చొప్పున మొత్తం "+c.weeks+" వారాలు చెల్లించాలి.",92,sy+220,20,"#4A5570",500);
+ T("లోన్ సారాంశం",92,800,23,"#B07A12",700);var ys=820;row("లోన్ మొత్తం",inr(c.loan),ys,false);row("వారానికి చెల్లించాల్సిన మొత్తం",inr(c.perWeek),ys+72,false);row("మొత్తం వాయిదాలు",String(c.weeks)+" వారాలు",ys+144,false);row("మొత్తం చెల్లించాల్సిన మొత్తం",inr(k.payable),ys+216,true);
+ var sy=ys+312;RR(92,sy,896,150,22,"#F6F8FC","#E1E7F2",2);T("తిరిగి చెల్లింపు షెడ్యూల్",120,sy+42,22,"#B07A12",700);T("చెల్లింపు రోజు",120,sy+84,17,"#6F7890",600);T("ప్రతి "+weekdayNameLocalized(wd,"te"),120,sy+122,24,"#101A40",700);
+ T("గమనిక: ప్రతి "+weekdayNameLocalized(wd,"te")+" రోజున "+inr(c.perWeek)+" చొప్పున మొత్తం "+c.weeks+" వారాలు చెల్లించాలి.",92,sy+192,20,"#4A5570",500);
  var fy=H-36-150;x.fillStyle=LG(0,fy,W,fy+150,[[0,"#13204F"],[1,"#050B22"]]);x.fillRect(36,fy,W-72,150);x.fillStyle=LG(36,0,W-36,0,GS);x.fillRect(36,fy,W-72,4);logo(80,fy+25,94);T("EKADHARA",196,fy+70,34,"#F8F2E2",700,"left",SERIF,4);T("FINANCIAL SERVICES",198,fy+99,14,"#F2B93B",700,"left",SANS,4);T("మమ్మల్ని ఎంచుకున్నందుకు ధన్యవాదాలు",988,fy+72,25,"#F3EBD3",600,"right");T("ఇది కంప్యూటర్ ద్వారా రూపొందించిన లోన్ సారాంశ పత్రం.",988,fy+108,17,"#AAB3CE",400,"right");T("ఏకధార · ఒక నమ్మకమైన ఆర్థిక ప్రయాణం",W/2,fy+134,17,"#F2B93B",500,"center");x.restore();return cv;
 }
 var loanSummaryDraft=null;

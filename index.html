@@ -1259,56 +1259,7 @@ async function cloudDeleteHistorical(id){
  return true;
 }
 
-async function cloudSaveCustomer(c,pin){
- if(!sb)return true;
-
- var a=await sb.rpc("collectpro_admin_save",{
-   p_id:c.id||null,
-   p_customer_id:c.customerId,
-   p_pin:pin==null?null:pin,
-   p_name:c.name,
-   p_phone:c.phone||"",
-   p_loan_amount:+c.loan||0,
-   p_per_week:+c.perWeek||0,
-   p_weeks:+c.weeks||0,
-   p_loan_date:c.date||null,
-   p_collection_weekday:c.collectionWeekday==null?4:+c.collectionWeekday,
-   p_h_paid:+c.hPaid||0,
-   p_h_miss:+c.hMiss||0,
-   p_h_amt:c.hAmt===""?0:+c.hAmt||0,
-   p_pays:c.pays||[]
- });
-
- if(a.error){
-   alert("Cloud save failed: "+a.error.message);
-   return false;
- }
-
- // Save cutting and active status against this Customer ID.
- var cut=await sb.from("collectpro_customers")
-   .update({cutting_amount:+c.cutting||0,is_active:true})
-   .eq("customer_id",c.customerId);
-
- if(cut.error){
-   alert("Customer status/cutting save failed: "+cut.error.message);
-   return false;
- }
-
- // Preserve the customer's archived loan history on the exact row.
- if(c.id){
-   var h=await sb.from("collectpro_customers")
-     .update({loan_history:Array.isArray(c.loanHistory)?c.loanHistory:[],is_active:true})
-     .eq("id",c.id);
-
-   if(h.error){
-     alert("Loan history save failed: "+h.error.message);
-     return false;
-   }
- }
-
- c.isActive=true;
- return true;
-}
+async function cloudSaveCustomer(c,pin){if(!sb) return true;var a=await sb.rpc("collectpro_admin_save",{p_id:c.id||null,p_customer_id:c.customerId,p_pin:pin==null?null:pin,p_name:c.name,p_phone:c.phone||"",p_loan_amount:+c.loan||0,p_per_week:+c.perWeek||0,p_weeks:+c.weeks||0,p_loan_date:c.date||null,p_collection_weekday:(c.collectionWeekday==null?4:+c.collectionWeekday),p_h_paid:+c.hPaid||0,p_h_miss:+c.hMiss||0,p_h_amt:c.hAmt===""?0:+c.hAmt||0,p_pays:c.pays||[]});if(a.error){alert("Cloud save failed: "+a.error.message);return false}var cut=await sb.from("collectpro_customers").update({cutting_amount:+c.cutting||0,is_active:true}).eq("customer_id",c.customerId);if(cut.error){alert("Customer status/cutting save failed: "+cut.error.message);return false}if(c.id){var h=await sb.from("collectpro_customers").update({loan_history:Array.isArray(c.loanHistory)?c.loanHistory:[],is_active:true}).eq("id",c.id);if(h.error){alert("Loan history save failed: "+h.error.message);return false}}c.isActive=true;return true}
 async function cloudDelete(id){if(!sb)return true;var q=await sb.from("collectpro_customers").delete().eq("id",id);if(q.error){alert("Cloud delete failed: "+q.error.message);return false}return true}
 async function startApp(){
   if(window.supabase){initCloud();return}
@@ -2501,116 +2452,49 @@ function custForm(id){
 }
 async function saveC(id){
  var isNewCustomer=!id;
- var reactivatingArchived=false;
- var dup=null;
-
  var g=function(i){return $(i).value.trim()};
- var o={
-   name:g("f_name"),
-   customerId:g("f_cid"),
-   phone:g("f_phone"),
-   loan:+g("f_loan"),
-   cutting:+g("f_cut")||0,
-   perWeek:+g("f_pw"),
-   weeks:+g("f_wk"),
-   date:g("f_date"),
-   collectionWeekday:+g("f_day"),
-   hPaid:+g("f_hp")||0,
-   hMiss:+g("f_hm")||0,
-   hAmt:g("f_ha")
- };
+ var o={name:g("f_name"),customerId:g("f_cid"),phone:g("f_phone"),loan:+g("f_loan"),cutting:+g("f_cut")||0,perWeek:+g("f_pw"),weeks:+g("f_wk"),date:g("f_date"),collectionWeekday:+g("f_day"),hPaid:+g("f_hp")||0,hMiss:+g("f_hm")||0,hAmt:g("f_ha")};
  var pin=g("f_pin");
-
- var e=!o.name?"Enter the customer name.":
-   !o.customerId?"Enter a Customer ID.":
-   (!id&&!pin)?"Set a 4-digit PIN for this customer.":
-   (pin&&!/^\d{4}$/.test(pin))?"PIN must be exactly 4 digits.":
-   !(o.perWeek>0)?"Enter the per week amount.":
-   !(o.weeks>0)?"Enter the total payable weeks.":
-   (o.hPaid+o.hMiss>o.weeks)?"Paid + missed weeks cannot exceed total weeks.":"";
-
+ var e=!o.name?"Enter the customer name.":!o.customerId?"Enter a Customer ID.":(!id&&!pin)?"Set a 4-digit PIN for this customer.":(pin&&!/^\d{4}$/.test(pin))?"PIN must be exactly 4 digits.":!(o.perWeek>0)?"Enter the per week amount.":!(o.weeks>0)?"Enter the total payable weeks.":(o.hPaid+o.hMiss>o.weeks)?"Paid + missed weeks cannot exceed total weeks.":"";
  if(e){$("err").textContent=e;return}
 
- // If the Customer ID already exists, reuse its profile.
- // If its previous loan is archived/inactive, start a completely fresh loan.
- if(!id&&sb){
-   dup=await sb.from("collectpro_customers")
-     .select("*")
-     .eq("customer_id",o.customerId)
-     .maybeSingle();
-
+ // FIX: When adding old/existing customer data, reuse the existing customer row
+ // instead of attempting a second INSERT with the same Customer ID.
+ if(!id && sb){
+   var dup=await sb.from("collectpro_customers").select("*").eq("customer_id",o.customerId).maybeSingle();
    if(dup.error){
      $("err").textContent="Unable to check existing Customer ID: "+dup.error.message;
      return;
    }
-
    if(dup.data){
      isNewCustomer=false;
      id=dup.data.id;
-     reactivatingArchived=dup.data.is_active===false;
-
      var local=DB.filter(function(x){return x.id===id})[0];
-     if(!local){
-       local=mapRow(dup.data);
-       DB.push(local);
-     }
+     if(!local){local=mapRow(dup.data);DB.push(local)}
    }
  }
 
  var c;
  if(id){
    c=DB.filter(function(x){return x.id===id})[0];
-   if(!c){
-     c=mapRow(dup&&dup.data?dup.data:{});
-     c.id=id;
-     DB.push(c);
-   }
-
-   // Update profile and current loan terms.
+   if(!c){c=mapRow(dup&&dup.data?dup.data:{});c.id=id;DB.push(c)}
+   // Preserve payment history and loan history when editing/re-entering an existing customer.
    for(var k in o)c[k]=o[k];
-
-   // A completed loan is already safely stored in Completed Records.
-   // Never carry its payment weeks into the new loan.
-   if(reactivatingArchived){
-     c.pays=[];
-     c.hPaid=0;
-     c.hMiss=0;
-     c.hAmt="";
-   }
-
    if(!Array.isArray(c.pays))c.pays=[];
    if(!Array.isArray(c.loanHistory))c.loanHistory=[];
    if(pin)c._newPin=pin;
-
  }else{
-   // A genuinely new Customer ID always creates a fresh account.
-   o.id=null;
-   o.pays=[];
-   o.loanHistory=[];
-   o._newPin=pin;
-   DB.push(o);
-   c=o;
+   o.id=null;o.pays=[];o.loanHistory=[];o._newPin=pin;DB.push(o);c=o;
  }
 
  if(sb){
    var ok=await cloudSaveCustomer(c,pin||null);
    if(!ok)return;
-
    await cloudLoad();
-
-   var match=DB.filter(function(x){
-     return String(x.customerId||"").toLowerCase()===String(o.customerId||"").toLowerCase();
-   })[0];
+   var match=DB.filter(function(x){return x.customerId.toLowerCase()===o.customerId.toLowerCase()})[0];
    if(match)id=match.id;
  }
-
- save();
- close_();
- go(id||"");
-
- if(isNewCustomer&&c&&c.loan>0){
-   showLoanSummary(c);
- }
+ save();close_();go(id||"");if(isNewCustomer&&c&&c.loan>0)showLoanSummary(c);
 }
 function payForm(cid,pid){
  var c=DB.filter(function(x){return x.id===cid})[0],p=pid?c.pays.filter(function(x){return x.id===pid})[0]:null;
@@ -3059,4 +2943,77 @@ html body .ov .modal {
   overflow: visible !important;
 }
 </style>
+
+<style id="ekadhara-remove-gold-rate-all-pages-and-compact-brand">
+/* Remove every visible gold-rate strip/card from admin and customer pages. */
+.eka-gold-slot,
+.portal-gold,
+.gold-strip {
+  display: none !important;
+}
+/* Compact the EKADHARA brand panel to reduce unnecessary vertical scrolling. */
+.ek-dashboard-brand {
+  min-height: 126px !important;
+  gap: 18px !important;
+  margin: 2px 0 14px !important;
+  padding: 14px 18px !important;
+  border-radius: 19px !important;
+}
+.ek-dashboard-emblem {
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 20px !important;
+}
+.ek-dashboard-emblem svg {
+  width: 66px !important;
+  height: 66px !important;
+}
+.ek-dashboard-brand b {
+  font-size: clamp(30px, 4.5vw, 48px) !important;
+  letter-spacing: 1.3px !important;
+}
+.ek-dashboard-brand small {
+  margin-top: 6px !important;
+  font-size: 10px !important;
+  letter-spacing: 2.8px !important;
+}
+.ek-dashboard-brand em {
+  margin-top: 5px !important;
+  font-size: 12px !important;
+  letter-spacing: .3px !important;
+}
+@media (max-width: 700px) {
+  .ek-dashboard-brand {
+    min-height: 104px !important;
+    gap: 11px !important;
+    margin: 2px 0 11px !important;
+    padding: 11px 10px !important;
+    border-radius: 15px !important;
+  }
+  .ek-dashboard-emblem {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 15px !important;
+  }
+  .ek-dashboard-emblem svg {
+    width: 49px !important;
+    height: 49px !important;
+  }
+  .ek-dashboard-brand b {
+    font-size: clamp(25px, 7vw, 34px) !important;
+    letter-spacing: .7px !important;
+  }
+  .ek-dashboard-brand small {
+    margin-top: 4px !important;
+    font-size: 7px !important;
+    letter-spacing: 1.6px !important;
+  }
+  .ek-dashboard-brand em {
+    margin-top: 4px !important;
+    font-size: 9px !important;
+    letter-spacing: 0 !important;
+  }
+}
+</style>
+
 </body></html>

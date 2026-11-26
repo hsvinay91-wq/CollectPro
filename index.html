@@ -1102,6 +1102,144 @@ body.portal #app:not(:has(.ek-plate))>*{margin-top:0!important}
 @media(max-width:400px){.gs-col{min-width:64px;padding-left:8px}.gs-col b{font-size:13.5px}.gs-lab b{font-size:12px}.gold-strip{gap:8px;padding:7px 10px}.gs-coin{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){.gold-strip:after,.gs-coin{animation:none}}
 </style>
+
+<style id="ekadhara-nav-alignment-and-report-compact-v2">
+/* Bottom navigation: keep every destination icon and label on the same baseline. */
+@media (max-width: 900px) {
+  body.adm .eka-tabs {
+    align-items: stretch !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+  body.adm .eka-tabs a:not(.fab) {
+    height: 100% !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 2px 0 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+  }
+  body.adm .eka-tabs a:not(.fab) .ic {
+    display: block !important;
+    flex: 0 0 22px !important;
+    margin: 0 !important;
+  }
+  body.adm .eka-tabs a:not(.fab) span {
+    display: block !important;
+    line-height: 13px !important;
+    margin: 0 !important;
+  }
+  body.adm .eka-tabs a.fab {
+    align-self: flex-start !important;
+    margin-top: -30px !important;
+  }
+}
+/* Reports: six compact KPI cards, responsive to available width. */
+.report-kpis {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+.report-kpis .dashboard-card {
+  min-width: 0 !important;
+  min-height: 88px !important;
+  padding: 11px 13px !important;
+  border-radius: 15px !important;
+}
+.report-kpis .dashboard-card .l {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+}
+.report-kpis .dashboard-card .v {
+  font-size: clamp(20px, 2vw, 28px) !important;
+  line-height: 1.15 !important;
+  margin-top: 5px !important;
+}
+.report-kpis .dashboard-card .s {
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+  margin-top: 3px !important;
+}
+.report-line-panel {
+  padding: 13px !important;
+}
+.report-line-head h2 {
+  font-size: clamp(17px, 1.7vw, 21px) !important;
+}
+.report-line-chart {
+  margin-top: 8px !important;
+}
+.report-line-chart svg {
+  max-height: 190px !important;
+}
+.report-footnote {
+  margin-top: 9px !important;
+  font-size: 11px !important;
+}
+@media (max-width: 700px) {
+  .report-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .report-kpis .dashboard-card {
+    min-height: 78px !important;
+    padding: 9px 10px !important;
+  }
+  .report-kpis .dashboard-card .v {
+    font-size: clamp(18px, 5vw, 24px) !important;
+  }
+  .report-charts {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+}
+</style>
+
+
+<style id="ekadhara-single-annual-animated-trend">
+.report-single-chart{display:block!important}
+.report-annual-panel{width:100%;max-width:none}
+.report-annual-panel .report-line-head{align-items:center;gap:18px}
+.report-annual-totals{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.report-annual-totals>div{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.report-annual-totals b{font-size:clamp(19px,2vw,27px);font-weight:800;white-space:nowrap}
+.report-annual-totals .collection-total{color:#65A5FF}
+.report-annual-totals .profit-total{color:#EFC65C}
+.report-annual-totals small{font-size:11px;color:#929DBB}
+.report-annual-chart{padding:12px 10px 2px}
+.report-annual-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.report-animated-line{stroke-dasharray:1;stroke-dashoffset:1;animation:ekTrendDraw 2.4s cubic-bezier(.2,.7,.2,1) forwards}
+.report-profit-line{animation-delay:.35s}
+@keyframes ekTrendDraw{to{stroke-dashoffset:0}}
+.report-trend-dot{opacity:0;animation:ekTrendDot .35s ease forwards;animation-delay:1.4s}
+.report-profit-line~.report-trend-dot{animation-delay:1.7s}
+@keyframes ekTrendDot{to{opacity:1}}
+.report-trend-pulse{transform-box:fill-box;transform-origin:center;animation:ekTrendPulse 1.8s ease-out infinite}
+@keyframes ekTrendPulse{0%{opacity:.85;transform:scale(.55)}100%{opacity:0;transform:scale(2.3)}}
+.report-line-legend i.gold{background:#EFC65C}
+.report-annual-note{font-size:11px;line-height:1.45;color:#8995B5;margin-top:10px}
+@media(max-width:700px){
+ .report-annual-panel .report-line-head{align-items:flex-start;flex-direction:column}
+ .report-annual-totals{width:100%;justify-content:space-between;gap:10px}
+ .report-annual-totals>div{align-items:flex-start}
+ .report-annual-chart{padding:8px 0 0}
+ .report-annual-chart svg{min-width:620px}
+ .report-annual-chart{overflow-x:auto;overscroll-behavior-x:contain}
+ .report-annual-note{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .report-animated-line{animation:none;stroke-dashoffset:0}
+ .report-trend-dot{animation:none;opacity:1}
+ .report-trend-pulse{animation:none}
+}
+</style>
+
 </head><body>
 <aside class="eka-side"><div class="eka-sb"><svg class="eka-big" viewBox="0 0 100 100" aria-hidden="true"><use href="#ekSym"/></svg><div class="eka-name">EKADHARA</div><div class="eka-sub"><i></i>FINANCIAL SERVICES<i></i></div><div class="eka-tag">One Trusted Financial Journey.</div></div><nav class="eka-nav" id="ekaNav"></nav><div class="eka-foot" id="ekaFoot"></div></aside><div class="eka-ov" onclick="ekaClose()"></div><nav class="eka-tabs" id="ekaTabs"></nav>
 <div class="wrap"><div class="eka-bar" id="ekaBar"></div>
@@ -2064,29 +2202,92 @@ function dashboardCategory(miss,done){
 }
 function dashboardView(){
  var activeDB=DB.filter(function(c){return c.isActive!==false});
- var totals=activeDB.reduce(function(t,c){var k=businessCalc(c);t.collected+=k.paid;t.pending+=k.pend;t.pendingWeeks+=k.pendW;t.loan+=Number(c.loan)||0;t.payable+=k.payable;t.realizedProfit+=Math.max(k.paid*loanProfitRate(c,k),0);if(k.done)t.completed++;var cat=dashboardCategory(k.miss,k.done);t[cat.key]++;return t},{collected:0,pending:0,pendingWeeks:0,loan:0,payable:0,realizedProfit:0,completed:0,prime:0,standard:0,risk:0,healthy:0});
- var hp=totalPortfolioHistory();
- var currentProfit=totals.realizedProfit, historicalProfit=hp.profit, currentCollected=totals.collected, historicalCollected=hp.collected;
- /* Business run-rate from the current 12 customer accounts.
-    The standard model is ₹2,500 profit on ₹12,000 collection = 20.8333%.
-    Use each active loan's own margin so custom cutting/terms are also supported. */
- var weeklyCollection=activeDB.filter(function(c){return !calc(c).done}).reduce(function(s,c){return s+businessTerms(c).perWeek},0);
- var weeklyProfit=activeDB.filter(function(c){return !calc(c).done}).reduce(function(s,c){var k=businessCalc(c);return s+(Number(c.perWeek)||0)*loanProfitRate(c,k)},0);
- var monthlyRunRate=weeklyCollection*52/12,monthlyProfitRunRate=weeklyProfit*52/12;
- var months=monthlyAnalytics();
- function chart(arr,title,kind){var maxC=Math.max.apply(null,arr.map(function(m){return m.collection}).concat([1]));var maxP=maxC;return '<div class="monthly-panel"><div class="monthly-panel-head"><div><h3>'+title+'</h3><p>'+ (kind==='current'?'Last 6 months · dated current payments.':'Last 6 months · dated completed-loan payments.') +'</p></div><div class="mini-kpi"><b>'+inr(arr.reduce(function(s,m){return s+m.collection},0))+'</b><span>collection</span><b>'+inr(arr.reduce(function(s,m){return s+m.profit},0))+'</b><span>profit</span></div></div><div class="monthly-chart">'+arr.map(function(m){var ch=Math.round((m.collection/maxC)*145),ph=Math.round((m.profit/maxP)*145);return '<div class="month-col"><div class="month-value">'+(m.collection?inr(m.collection):'₹0')+'</div><div class="month-bars"><div class="month-bar collection" style="height:'+ch+'px" title="'+m.label+' collection '+inr(m.collection)+'"></div><div class="month-bar profit" style="height:'+ph+'px" title="'+m.label+' profit '+inr(m.profit)+'"></div></div><div class="month-label">'+m.label+'</div></div>'}).join('')+'</div><div class="month-legend"><span style="--c:#5D9DFF">Collection</span><span style="--c:#24A97E">Allocated loan margin</span></div><div class="monthly-table"><div class="monthly-row head"><span>Month</span><span>Collection</span><span>Profit</span><span>Payments</span></div>'+arr.map(function(m){return '<div class="monthly-row"><b>'+m.label+'</b><b class="collection-num">'+inr(m.collection)+'</b><b class="profit-num">'+inr(m.profit)+'</b><span>'+m.paidWeeks+'</span></div>'}).join('')+'</div></div>'}
- var cards=[['Current Allocated Margin',inr(currentProfit),'All-time allocated loan margin'],['Historical Allocated Margin',inr(historicalProfit),'All-time completed loans'],['Current Collected',inr(currentCollected),'All-time active-loan receipts'],['Historical Collected',inr(historicalCollected),'All-time completed-loan receipts'],['Weekly Collection',inr(weeklyCollection),'Current customer run-rate'],['Weekly Expected Margin',inr(weeklyProfit),'Expected profit from current weekly collections'],['Monthly Collection Run-rate',inr(monthlyRunRate),'₹ weekly × 52 ÷ 12'],['Monthly Expected Margin',inr(monthlyProfitRunRate),'Expected current-business profit'],['Total Pending',inr(totals.pending),'Active/current loans'],['Active Customers',activeDB.filter(function(c){return !calc(c).done}).length,'Current collection accounts']];
- var catRows=[['Prime Customers','1–3 pending weeks',totals.prime,'Best-performing active accounts'],['Standard Customers','4–5 pending weeks',totals.standard,'Medium-range accounts'],['At-Risk Customers','6+ pending weeks',totals.risk,'Follow-up required'],['Healthy Customers','0 pending weeks',totals.healthy,'No pending weeks']];
- return '<div class="dashboard-page"><div class="ek-dashboard-brand"><span class="ek-dashboard-emblem"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M74 15C59 5 34 9 20 25 8 39 10 59 24 70" fill="none" stroke="url(#ekDashGold)" stroke-width="4.2" stroke-linecap="round"/><path d="M28 25H68L61 34H43V45H61L55 54H43V66H69L62 76H28V25Z" fill="url(#ekDashGold)"/><path d="M17 70C34 59 50 47 72 25L78 20L75 34" fill="none" stroke="url(#ekDashGold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="58" width="5" height="10" rx="1" fill="#FFE18A"/><rect x="60" y="52" width="5" height="16" rx="1" fill="#F5C34D"/><rect x="68" y="45" width="5" height="23" rx="1" fill="#FFE18A"/><path d="M39 76l8-7 7 5 7-5 7 5-8 8H48z" fill="#F7D77C" stroke="#6C4511" stroke-width="1.5" stroke-linejoin="round"/><defs><linearGradient id="ekDashGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF0A6"/><stop offset=".5" stop-color="#D99520"/><stop offset="1" stop-color="#FFF0A6"/></linearGradient></defs></svg></span><span><b>EKADHARA</b><small>FINANCIAL SERVICES</small><em>One Trusted Financial Journey</em></span></div><div class="dashboard-head"><div><div class="dash-kicker">EKADHARA Analytics</div><h1>Business Dashboard</h1><p>Current business profit, historical profit and collection run-rates are shown separately for clear decisions.</p></div><button class="btn" onclick="go(\'\')">← Back to Customers</button></div>'+
- '<div class="grid dashboard-cards">'+cards.map(function(s){return '<div class="stat dashboard-card"><div class="l">'+s[0]+'</div><div class="v">'+s[1]+'</div><div class="s">'+s[2]+'</div></div>'}).join('')+'</div>'+
- cpAuditHTML(months)+
- '<div class="sec monthly-profit-wrap"><div class="monthly-profit-head"><div><h2>Current vs Historical Performance</h2><p>Current payments and completed/old loans are calculated separately. The business model uses the actual cutting amount on each loan.</p></div><div class="profit-model"><b>Contract margin allocation · before expenses</b><br>₹10K−₹500 → ₹9.5K given → ₹2.5K profit; Yalamanda: 10 weeks, ₹0 cutting → ₹0 profit.</div></div><div class="dashboard-split-charts">'+chart(months.current,'Current Loans','current')+chart(months.historical,'Historical / Completed Loans','historical')+'</div><div class="monthly-note"><b>Profit formula:</b> Contract margin = Total payable − (Loan amount − cutting). Allocated margin = receipts × contract margin ÷ total payable; this is not net cash profit and excludes expenses. Weekly expected margin = weekly amount × contract margin rate. Monthly run-rate = weekly × 52 ÷ 12. Yalamanda is treated as 10 weeks with ₹0 cutting, so its profit is ₹0 when ₹3,000 × 10 = ₹30,000 is repaid on a ₹30,000 loan.</div></div>'+
- '<div class="dashboard-layout"><div class="sec"><div class="dash-title"><div><h2>Customer Categories</h2><p>Active customers only.</p></div></div><div class="category-list">'+catRows.map(function(r){return '<div class="category-row"><div><b>'+r[0]+'</b><small>'+r[1]+' · '+r[3]+'</small></div><strong>'+r[2]+'</strong></div>'}).join('')+'</div></div>'+
- '<div class="sec"><h2>Business Snapshot</h2><p>Separate portfolio view.</p><div class="snapshot"><div><span>Current payable</span><b>'+inr(totals.payable)+'</b></div><div><span>Current collected</span><b>'+inr(currentCollected)+'</b></div><div><span>Current profit</span><b>'+inr(currentProfit)+'</b></div><div><span>Historical collected</span><b>'+inr(historicalCollected)+'</b></div><div><span>Historical profit</span><b>'+inr(historicalProfit)+'</b></div><div><span>Completed loans</span><b>'+hp.loans+'</b></div></div></div></div>'+
- '<div class="sec dashboard-card" style="margin-top:14px"><div class="dash-title"><div><h2>Completed</h2><p>Completed loans are automatically moved here when a current loan reaches its final payable week.</p></div><button class="btn sm" onclick="completedPage()">Open Completed →</button></div><div class="loan-summary-grid"><div><span>Completed loans</span><b>'+hp.loans+'</b></div><div><span>Historical collected</span><b>'+inr(historicalCollected)+'</b></div><div><span>Historical profit</span><b>'+inr(historicalProfit)+'</b></div><div><span>Historical customers</span><b>'+Object.keys(historyCustomerGroups()).length+'</b></div></div></div>'+
- '<div class="sec"><div class="dash-title"><div><h2>Current Customer Performance</h2><p>Only active/current customers are shown here.</p></div><span class="dash-live">● Live</span></div><div class="performance-list">'+activeDB.slice().sort(function(a,b){return calc(b).miss-calc(a).miss}).map(function(c){var k=calc(c),cat=dashboardCategory(k.miss,k.done);return '<div class="performance-row" onclick="go(this.dataset.id)" data-id="'+c.id+'"><div class="perf-avatar">'+esc((c.name||'?').charAt(0).toUpperCase())+'</div><div class="perf-main"><b>'+esc(c.name)+'</b><small>'+k.miss+' pending week'+(k.miss===1?'':'s')+' · '+k.paidW+'/'+c.weeks+' paid</small></div><span class="perf-cat '+cat.key+'">'+cat.name+'</span><strong>'+inr(k.pend)+'</strong><span class="perf-arrow">›</span></div>'}).join('')+'</div></div></div></div>';
-}
+ var totals=activeDB.reduce(function(t,c){var k=businessCalc(c);t.collected+=k.paid;t.pending+=k.pend;t.payable+=k.payable;t.realizedProfit+=Math.max(k.paid*loanProfitRate(c,k),0);if(k.done)t.completed++;return t},{collected:0,pending:0,payable:0,realizedProfit:0,completed:0});
+ var hp=totalPortfolioHistory(),months=monthlyAnalytics();
+ var currentProfit=totals.realizedProfit,historicalProfit=hp.profit,currentCollected=totals.collected,historicalCollected=hp.collected;
+ /* Expected margin from the current active-loan weekly collection run-rate. */
+ var weeklyProfit=activeDB.reduce(function(sum,c){
+   var terms=businessTerms(c), rate=loanProfitRate(c,calc(c));
+   return sum+Math.max(Number(terms.perWeek)||0,0)*Math.max(rate,0);
+ },0);
+ var monthlyProfit=weeklyProfit*52/12;
+ function annualTrendChart(){
+   var now=new Date(),months=[];
+   for(var i=11;i>=0;i--){
+     var d=new Date(now.getFullYear(),now.getMonth()-i,1);
+     months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),
+       label:d.toLocaleDateString("en-IN",{month:"short",year:"2-digit"}),collection:0,profit:0});
+   }
+   function addLoan(c){
+     var rate=loanProfitRate(c,calc(c));
+     (Array.isArray(c.pays)?c.pays:[]).forEach(function(p){
+       if(p.type!=="paid"&&p.type!=="hist")return;
+       var ds=String(p.date||"");
+       if(!/^\d{4}-\d{2}-\d{2}$/.test(ds))return;
+       var m=months.find(function(x){return x.key===ds.slice(0,7)});
+       if(!m)return;
+       var amount=Math.max(0,Number(p.amt)||0);
+       m.collection+=amount;
+       m.profit+=amount*rate;
+     });
+   }
+   DB.filter(function(c){return c.isActive!==false}).forEach(addLoan);
+   cpHistoryRecords().forEach(addLoan);
 
+   var totalCollection=months.reduce(function(a,m){return a+m.collection},0);
+   var totalProfit=months.reduce(function(a,m){return a+m.profit},0);
+   var max=Math.max.apply(null,months.map(function(m){return Math.max(m.collection,m.profit)}).concat([1]));
+   var W=1000,H=310,L=54,R=24,T=24,B=48,iw=W-L-R,ih=H-T-B;
+   function point(key,i){
+     return {x:L+(months.length<=1?iw/2:i*iw/(months.length-1)),
+       y:T+ih-(months[i][key]/max)*ih};
+   }
+   function path(key){
+     return months.map(function(m,i){var p=point(key,i);return (i?"L":"M")+p.x.toFixed(1)+","+p.y.toFixed(1)}).join(" ");
+   }
+   function dots(key,color){
+     return months.map(function(m,i){
+       var p=point(key,i);
+       return '<circle class="report-trend-dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="'+color+'"><title>'+m.label+' · '+(key==="collection"?"Collected":"Profit")+': '+inr(m[key])+'</title></circle>';
+     }).join("");
+   }
+   function endpoint(key,color){
+     var p=point(key,months.length-1);
+     return '<circle class="report-trend-pulse" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="8" fill="none" stroke="'+color+'" stroke-width="2"/>';
+   }
+   var grid=[0,1,2,3,4].map(function(n){
+     var y=T+n*ih/4, val=max*(1-n/4);
+     return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="rgba(170,190,235,.14)" stroke-width="1"/>'+
+       '<text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end" fill="#8995B5" font-size="11">'+(val>=100000?(val/100000).toFixed(1)+'L':val>=1000?Math.round(val/1000)+'k':Math.round(val))+'</text>';
+   }).join("");
+   var labels=months.map(function(m,i){
+     var x=L+i*iw/11;
+     return '<text x="'+x.toFixed(1)+'" y="'+(H-15)+'" text-anchor="middle" fill="#8995B5" font-size="11">'+m.label+'</text>';
+   }).join("");
+   return '<section class="sec report-line-panel report-annual-panel">'+
+     '<div class="report-line-head"><div><h2>12-Month Collection &amp; Profit Trend</h2><p>One-year business performance · monthly actuals · shared rupee scale</p></div>'+
+     '<div class="report-annual-totals"><div><b class="collection-total">'+inr(totalCollection)+'</b><small>Total collected</small></div><div><b class="profit-total">'+inr(totalProfit)+'</b><small>Allocated profit</small></div></div></div>'+
+     '<div class="report-line-chart report-annual-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="12-month collection and allocated profit line chart">'+grid+
+     '<path class="report-animated-line report-collection-line" pathLength="1" d="'+path("collection")+'" fill="none" stroke="#65A5FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
+     '<path class="report-animated-line report-profit-line" pathLength="1" d="'+path("profit")+'" fill="none" stroke="#EFC65C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
+     dots("collection","#65A5FF")+dots("profit","#EFC65C")+endpoint("collection","#65A5FF")+endpoint("profit","#EFC65C")+labels+'</svg></div>'+
+     '<div class="report-line-legend"><span><i class="blue"></i>Amount collected</span><span><i class="gold"></i>Allocated profit</span><small>Hover or tap a point to see its monthly value</small></div>'+
+     '<div class="report-annual-note">Includes dated payments from active and completed loans within the last 12 months. Profit is allocated contract margin before expenses. Undated historical opening amounts are excluded from the trend.</div>'+
+     '</section>';
+ }
+ var cards=[
+  ['Current Profit',inr(currentProfit),'Allocated margin · active loans'],
+  ['Historical Profit',inr(historicalProfit),'Allocated margin · completed loans'],
+  ['Weekly Profit',inr(weeklyProfit),'Expected margin from weekly collections'],
+  ['Monthly Profit',inr(monthlyProfit),'Estimated weekly profit × 52 ÷ 12'],
+  ['Current Collected',inr(currentCollected),'All-time active-loan receipts'],
+  ['Historical Collected',inr(historicalCollected),'All-time completed-loan receipts']
+ ];
+ return '<div class="dashboard-page report-dashboard"><div class="report-hero"><div class="report-hero-art" aria-hidden="true"><span class="report-coin">₹</span><span class="report-arrow">↗</span><span class="report-bars"><i></i><i></i><i></i><i></i></span></div><div class="dashboard-head"><div><div class="dash-kicker">EKADHARA ANALYTICS</div><h1>Business Dashboard</h1><p>Current and historical collection performance.</p></div><button class="btn" onclick="go(\'\')">← Back to Customers</button></div></div>'+
+ '<div class="grid dashboard-cards report-kpis">'+cards.map(function(s){return '<div class="stat dashboard-card"><div class="l">'+s[0]+'</div><div class="v">'+s[1]+'</div><div class="s">'+s[2]+'</div></div>'}).join('')+'</div>'+
+ '<div class="report-charts report-single-chart">'+annualTrendChart()+'</div>'+
+ '<div class="report-footnote">Profit represents allocated contract margin before expenses; it is not net cash profit.</div></div>';
+}
 /* ===== Ekadhara admin shell: sidebar + dashboard home (reference UI) ===== */
 var EKA_IC={home:"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",users:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",layers:"M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",chart:"M12 20V10M18 20V4M6 20v-4",check:"M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",gear:"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",plus:"M12 5v14M5 12h14",wallet:"M3 7h15a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM3 7l2-3h11M17 14h2",down:"M12 3v12M7 10l5 5 5-5M4 21h16",msg:"M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z",search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3",bell:"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",menu:"M3 6h18M3 12h18M3 18h18",hour:"M6 2h12M6 22h12M7 2c0 6 5 6 5 10s-5 4-5 10M17 2c0 6-5 6-5 10s5 4 5 10",cal:"M3 5h18v16H3zM3 10h18M8 2v6M16 2v6",out:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",rupee:"M6 4h12M6 9h12M6 4c8 0 8 9 0 9l8 7"};
 function ekaIc(n,s){s=s||20;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+EKA_IC[n]+'"/></svg>'}
@@ -3106,6 +3307,46 @@ html body .ov .modal {
   .ek-dashboard-brand::before,
   .ek-dashboard-brand::after { animation: none !important; }
 }
+
+/* EKADHARA reports: simplified layout, line charts and gentle finance animation */
+.report-dashboard{padding-top:4px}
+.report-hero{position:relative;overflow:hidden;border:1px solid rgba(218,177,76,.28);border-radius:18px;padding:14px 18px;margin:0 0 14px;background:linear-gradient(110deg,rgba(14,27,61,.96),rgba(8,15,37,.96))}
+.report-hero .dashboard-head{position:relative;z-index:2;margin:0;align-items:center}
+.report-hero .dashboard-head h1{margin:2px 0 4px;font-size:clamp(25px,3vw,38px)}
+.report-hero .dashboard-head p{margin:0;font-size:13px}
+.report-hero-art{position:absolute;right:9%;top:50%;width:180px;height:105px;transform:translateY(-50%);opacity:.22;pointer-events:none}
+.report-coin{position:absolute;left:18px;top:18px;width:48px;height:48px;border:2px solid #F2C85D;border-radius:50%;display:grid;place-items:center;color:#FFE18A;font-size:30px;font-weight:800;animation:reportCoinFloat 3.6s ease-in-out infinite}
+.report-arrow{position:absolute;left:78px;top:5px;color:#F2C85D;font-size:56px;animation:reportArrowPulse 2.6s ease-in-out infinite}
+.report-bars{position:absolute;right:2px;bottom:12px;height:55px;display:flex;align-items:end;gap:6px}
+.report-bars i{display:block;width:9px;border-radius:5px 5px 1px 1px;background:linear-gradient(#FFE18A,#B77B1C);animation:reportBar 1.8s ease-in-out infinite alternate}
+.report-bars i:nth-child(1){height:20px}.report-bars i:nth-child(2){height:32px;animation-delay:.2s}.report-bars i:nth-child(3){height:43px;animation-delay:.4s}.report-bars i:nth-child(4){height:54px;animation-delay:.6s}
+@keyframes reportCoinFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes reportArrowPulse{0%,100%{transform:translate(0,4px);opacity:.55}50%{transform:translate(7px,-4px);opacity:1}}
+@keyframes reportBar{from{transform:scaleY(.72);transform-origin:bottom;opacity:.65}to{transform:scaleY(1);transform-origin:bottom;opacity:1}}
+.report-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.report-kpis .dashboard-card{min-height:112px;padding:15px 17px;margin:0}
+.report-kpis .dashboard-card .v{font-size:clamp(23px,2.3vw,34px)}
+.report-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.report-line-panel{min-width:0;margin:0!important;padding:16px;overflow:hidden;position:relative;isolation:isolate}
+.report-line-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.report-line-head h2{margin:0;font-size:19px}
+.report-line-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.report-line-total{text-align:right;flex:none}
+.report-line-total b{display:block;color:#72E6B7;font-size:17px}
+.report-line-total small{color:var(--muted);font-size:10px}
+.report-line-chart{margin-top:12px;padding:8px 8px 0;border:1px solid rgba(104,139,230,.16);border-radius:13px;background:rgba(10,18,43,.36);overflow:hidden}
+.report-line-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.report-month-labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:0 12px 9px;text-align:center;color:var(--muted);font-size:10px}
+.report-line-legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:11px}
+.report-line-legend span{display:flex;align-items:center;gap:6px}
+.report-line-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.report-line-legend .blue{background:#65A5FF}.report-line-legend .green{background:#42D6A1}
+.report-line-legend small{margin-left:auto;font-size:10px}
+.report-footnote{margin:12px 2px 0;color:var(--muted);font-size:11px}
+@media(max-width:900px){.report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.report-charts{grid-template-columns:1fr}}
+@media(max-width:560px){.report-hero{padding:12px}.report-hero-art{right:2%;opacity:.13;transform:translateY(-50%) scale(.78)}.report-hero .dashboard-head{gap:8px}.report-hero .dashboard-head h1{font-size:25px}.report-hero .dashboard-head p{font-size:11px}.report-hero .dashboard-head .btn{font-size:11px;padding:8px}.report-kpis{gap:8px}.report-kpis .dashboard-card{padding:12px;min-height:98px}.report-kpis .dashboard-card .v{font-size:22px}.report-line-panel{padding:12px}.report-line-head h2{font-size:17px}.report-month-labels{font-size:9px;padding-left:4px;padding-right:4px}.report-line-legend small{width:100%;margin-left:0}}
+@media(prefers-reduced-motion:reduce){.report-coin,.report-arrow,.report-bars i{animation:none!important}}
+
 </style>
 
 </body></html>

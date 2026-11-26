@@ -2216,7 +2216,8 @@ function dashboardView(){
    for(var i=11;i>=0;i--){
      var d=new Date(now.getFullYear(),now.getMonth()-i,1);
      months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),
-       label:d.toLocaleDateString("en-IN",{month:"short",year:"2-digit"}),collection:0,profit:0});
+       label:d.toLocaleDateString("en-IN",{month:"short",year:"2-digit"}),
+       collection:0,profit:0});
    }
    function addLoan(c){
      var rate=loanProfitRate(c,calc(c));
@@ -2236,43 +2237,52 @@ function dashboardView(){
 
    var totalCollection=months.reduce(function(a,m){return a+m.collection},0);
    var totalProfit=months.reduce(function(a,m){return a+m.profit},0);
-   var max=Math.max.apply(null,months.map(function(m){return Math.max(m.collection,m.profit)}).concat([1]));
-   var W=1000,H=310,L=54,R=24,T=24,B=48,iw=W-L-R,ih=H-T-B;
+   var maxCollection=Math.max.apply(null,months.map(function(m){return m.collection}).concat([1]));
+   var maxProfit=Math.max.apply(null,months.map(function(m){return m.profit}).concat([1]));
+   var W=1000,H=300,L=54,R=24,T=48,B=44,iw=W-L-R,ih=H-T-B;
    function point(key,i){
-     return {x:L+(months.length<=1?iw/2:i*iw/(months.length-1)),
-       y:T+ih-(months[i][key]/max)*ih};
+     var max=key==="collection"?maxCollection:maxProfit;
+     return {x:L+i*iw/(months.length-1),y:T+ih-(months[i][key]/max)*ih};
    }
    function path(key){
      return months.map(function(m,i){var p=point(key,i);return (i?"L":"M")+p.x.toFixed(1)+","+p.y.toFixed(1)}).join(" ");
    }
-   function dots(key,color){
+   function compact(n){
+     n=Math.round(Number(n)||0);
+     if(n>=100000)return "₹"+(n/100000).toFixed(n>=1000000?1:2).replace(/\.?0+$/,"")+"L";
+     if(n>=1000)return "₹"+(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,"")+"k";
+     return "₹"+n.toLocaleString("en-IN");
+   }
+   function dotsAndLabels(key,color,position){
      return months.map(function(m,i){
-       var p=point(key,i);
-       return '<circle class="report-trend-dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="'+color+'"><title>'+m.label+' · '+(key==="collection"?"Collected":"Profit")+': '+inr(m[key])+'</title></circle>';
+       var p=point(key,i),label=compact(m[key]),w=Math.max(31,label.length*7+10);
+       var y=position==="above"?p.y-13:p.y+22;
+       y=Math.max(13,Math.min(H-24,y));
+       var x=Math.max(L,Math.min(W-R-w,p.x-w/2));
+       return '<g class="report-value-marker">'+
+         '<circle class="report-trend-dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="'+color+'"><title>'+m.label+' · '+(key==="collection"?"Collected":"Allocated profit")+': '+inr(m[key])+'</title></circle>'+
+         '<rect x="'+x.toFixed(1)+'" y="'+(y-11)+'" width="'+w.toFixed(1)+'" height="16" rx="5" fill="#101A37" stroke="'+color+'" stroke-opacity=".55"/>'+
+         '<text x="'+(x+w/2).toFixed(1)+'" y="'+(y+0.5).toFixed(1)+'" text-anchor="middle" fill="'+color+'" font-size="11" font-weight="700">'+label+'</text>'+
+       '</g>';
      }).join("");
    }
-   function endpoint(key,color){
-     var p=point(key,months.length-1);
-     return '<circle class="report-trend-pulse" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="8" fill="none" stroke="'+color+'" stroke-width="2"/>';
-   }
-   var grid=[0,1,2,3,4].map(function(n){
-     var y=T+n*ih/4, val=max*(1-n/4);
-     return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="rgba(170,190,235,.14)" stroke-width="1"/>'+
-       '<text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end" fill="#8995B5" font-size="11">'+(val>=100000?(val/100000).toFixed(1)+'L':val>=1000?Math.round(val/1000)+'k':Math.round(val))+'</text>';
+   var grid=[0,1,2,3].map(function(n){
+     var y=T+n*ih/3;
+     return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="rgba(170,190,235,.14)" stroke-width="1"/>';
    }).join("");
    var labels=months.map(function(m,i){
      var x=L+i*iw/11;
-     return '<text x="'+x.toFixed(1)+'" y="'+(H-15)+'" text-anchor="middle" fill="#8995B5" font-size="11">'+m.label+'</text>';
+     return '<text x="'+x.toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" fill="#AEB7D8" font-size="11">'+m.label+'</text>';
    }).join("");
    return '<section class="sec report-line-panel report-annual-panel">'+
-     '<div class="report-line-head"><div><h2>12-Month Collection &amp; Profit Trend</h2><p>One-year business performance · monthly actuals · shared rupee scale</p></div>'+
+     '<div class="report-line-head"><div><h2>12-Month Collection &amp; Profit Trend</h2><p>Monthly actuals · values highlighted beside each data point</p></div>'+
      '<div class="report-annual-totals"><div><b class="collection-total">'+inr(totalCollection)+'</b><small>Total collected</small></div><div><b class="profit-total">'+inr(totalProfit)+'</b><small>Allocated profit</small></div></div></div>'+
-     '<div class="report-line-chart report-annual-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="12-month collection and allocated profit line chart">'+grid+
+     '<div class="report-line-chart report-annual-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="12-month collection and allocated profit trend chart">'+grid+
      '<path class="report-animated-line report-collection-line" pathLength="1" d="'+path("collection")+'" fill="none" stroke="#65A5FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
      '<path class="report-animated-line report-profit-line" pathLength="1" d="'+path("profit")+'" fill="none" stroke="#EFC65C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
-     dots("collection","#65A5FF")+dots("profit","#EFC65C")+endpoint("collection","#65A5FF")+endpoint("profit","#EFC65C")+labels+'</svg></div>'+
-     '<div class="report-line-legend"><span><i class="blue"></i>Amount collected</span><span><i class="gold"></i>Allocated profit</span><small>Hover or tap a point to see its monthly value</small></div>'+
-     '<div class="report-annual-note">Includes dated payments from active and completed loans within the last 12 months. Profit is allocated contract margin before expenses. Undated historical opening amounts are excluded from the trend.</div>'+
+     dotsAndLabels("collection","#65A5FF","above")+dotsAndLabels("profit","#EFC65C","below")+labels+'</svg></div>'+
+     '<div class="report-line-legend"><span><i class="blue"></i>Amount collected</span><span><i class="gold"></i>Allocated profit</span><small>Exact monthly values are shown beside each dot</small></div>'+
+     '<div class="report-annual-note">Profit is allocated contract margin before expenses. Undated historical opening amounts are excluded.</div>'+
      '</section>';
  }
  var cards=[
@@ -3347,6 +3357,71 @@ html body .ov .modal {
 @media(max-width:560px){.report-hero{padding:12px}.report-hero-art{right:2%;opacity:.13;transform:translateY(-50%) scale(.78)}.report-hero .dashboard-head{gap:8px}.report-hero .dashboard-head h1{font-size:25px}.report-hero .dashboard-head p{font-size:11px}.report-hero .dashboard-head .btn{font-size:11px;padding:8px}.report-kpis{gap:8px}.report-kpis .dashboard-card{padding:12px;min-height:98px}.report-kpis .dashboard-card .v{font-size:22px}.report-line-panel{padding:12px}.report-line-head h2{font-size:17px}.report-month-labels{font-size:9px;padding-left:4px;padding-right:4px}.report-line-legend small{width:100%;margin-left:0}}
 @media(prefers-reduced-motion:reduce){.report-coin,.report-arrow,.report-bars i{animation:none!important}}
 
+</style>
+
+
+<style id="ekadhara-collections-nav-and-chart-mobile-fix">
+/* Keep the mobile bottom navigation pinned consistently on every admin page. */
+@media (max-width: 900px) {
+  body.adm .eka-tabs {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    top: auto !important;
+    transform: none !important;
+    z-index: 100 !important;
+    height: 66px !important;
+    box-sizing: border-box !important;
+  }
+  body.adm .wrap {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.adm #app > .two.coll {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+/* Chart labels are rendered beside the actual data points; keep chart compact. */
+.report-annual-chart {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 8px 4px 2px !important;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+.report-annual-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  max-width: 100%;
+  height: auto;
+}
+.report-value-marker rect { opacity: .96; }
+@media (min-width: 901px) {
+  .report-annual-chart svg { min-width: 0; }
+}
+@media (max-width: 700px) {
+  .report-annual-panel .report-line-head {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+  }
+  .report-annual-totals {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .report-annual-totals > div { align-items: flex-start !important; }
+  .report-annual-chart { margin-top: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-animated-line { animation: none !important; stroke-dashoffset: 0 !important; }
+  .report-trend-dot { animation: none !important; opacity: 1 !important; }
+}
 </style>
 
 </body></html>

@@ -19,7 +19,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <title>EKADHARA Financial Services — Weekly Collections</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F3EE;--card:#fff;--ink:#14182E;--ink2:#1D2342;--text:#1A1E33;--muted:#6B7088;--line:#E4E1D8;--gold:#C9A45A;--paid:#2E9F7A;--miss:#D4604C;--pend:#D9D6CC;--onink:#F4EFE3;--in:#FAF9F5;
@@ -738,7 +738,7 @@ body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:non
 @media(max-width:390px){.ek-brand{gap:8px}.ek-mark{width:40px;height:40px}.ek-mark svg{width:36px;height:36px}.ek-word{font-size:24px}.ek-sub{font-size:7px;letter-spacing:1.35px}.ek-dashboard-emblem{width:62px;height:62px}.ek-dashboard-emblem svg{width:55px;height:55px}.ek-dashboard-brand{gap:10px}}
 @media(prefers-reduced-motion:reduce){.ek-brand,.ek-dashboard-brand{animation:none!important}}
 
-</style><style>
+.eka-passkey{white-space:nowrap;border:1px solid rgba(255,205,95,.55)!important;background:rgba(255,205,95,.12)!important;color:#ffe3a0!important;font-size:12px!important;padding:9px 12px!important}</style><style>
 
 /* CollectPro customer portal control alignment — mic left, language/status right */
 .portal-hero>.row:first-child{display:flex;align-items:flex-start;gap:16px}
@@ -1405,7 +1405,7 @@ async function startApp(){
   if(msg)msg.innerHTML='<div class="sec" style="max-width:560px;margin:40px auto;text-align:center"><h1 style="font-size:32px">Ekadhara</h1><p>Connecting to the cloud service…</p></div>';
   await new Promise(function(resolve){
     var s=document.createElement("script");
-    s.src="https://unpkg.com/@supabase/supabase-js@2";
+    s.src="https://unpkg.com/@supabase/supabase-js@2.105.0";
     s.onload=function(){resolve()};
     s.onerror=function(){resolve()};
     document.head.appendChild(s);
@@ -1441,15 +1441,13 @@ function setSavedMode(mode){
   try{if(mode==="admin"&&/[?&]app=customer\b/.test(location.search))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 }
 function saveAdminCreds(email,pass){
-  try{localStorage.setItem(ADMIN_CREDS_KEY,JSON.stringify({email:email,pass:pass,savedAt:Date.now()}))}catch(e){}
+  // Intentionally disabled: never persist Admin passwords in browser storage.
+  clearAdminCreds();
 }
 function getAdminCreds(){
-  try{
-    var raw=localStorage.getItem(ADMIN_CREDS_KEY);
-    if(!raw)return null;
-    var d=JSON.parse(raw);
-    return (d&&d.email&&d.pass)?d:null;
-  }catch(e){return null}
+  // Password auto-fill from localStorage is intentionally disabled.
+  clearAdminCreds();
+  return null;
 }
 function clearAdminCreds(){
   try{localStorage.removeItem(ADMIN_CREDS_KEY)}catch(e){}
@@ -1459,14 +1457,8 @@ async function ensureAdminSession(){
   var g=await sb.auth.getSession();
   adminSession=g.data&&g.data.session?g.data.session:null;
   if(adminSession)return true;
-  var creds=getAdminCreds();
-  if(creds){
-    var r=await sb.auth.signInWithPassword({email:creds.email,password:creds.pass});
-    if(!r.error&&r.data&&r.data.session){
-      adminSession=r.data.session;
-      return true;
-    }
-  }
+  // Do not silently sign in with a password stored in localStorage.
+  clearAdminCreds();
   return false;
 }
 function bindAuthListener(){
@@ -1482,6 +1474,7 @@ function bindAuthListener(){
 }
 
 async function initCloud(){
+  clearAdminCreds(); // Purge any legacy plaintext Admin password saved by older builds.
   var storedMode=getSavedMode();
   if(!storedMode&&hasAdminToken()&&!getPortalSession())storedMode="admin";   /* admin device: never fall back to the customer login */
   if(storedMode){
@@ -1495,9 +1488,17 @@ async function initCloud(){
     return;
   }
   if(!sb){
-    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}
-    });
+sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:false,
+    storage:window.localStorage,
+    experimental:{
+      passkey:true
+    }
+  }
+});
     cloudReady=true;
   }
   bindAuthListener();
@@ -1532,19 +1533,37 @@ async function initCloud(){
   }
 }
 function adminLogin(){
-  var saved=getAdminCreds();
-  open_('<h2>Admin Login</h2><p style="color:var(--muted);font-size:13px">Sign in with your Admin credentials. They will be saved locally so reopening the app opens Admin directly.</p><div class="fg">'+F("a_email","Admin email","email",saved?saved.email:"",'autocomplete="username"')+F("a_pass","Password","password",saved?saved.pass:"",'autocomplete="current-password"')+'</div><div class="row"><button class="btn" onclick="switchPortalMode()">Switch Role</button><button class="btn pri sp" onclick="doAdminLogin()">Login &amp; Remember</button></div><div id="err" style="color:var(--miss);margin-top:8px"></div>');
+  open_('<h2>Admin Login</h2><p style="color:var(--muted);font-size:13px">Temporary password login for first passkey enrollment. Your password will not be saved on this device.</p><div class="fg">'+F("a_email","Admin email","email","",'autocomplete="username"')+F("a_pass","Password","password","","autocomplete=\"current-password\"")+'</div><div class="row"><button class="btn" onclick="switchPortalMode()">Switch Role</button><button class="btn pri sp" onclick="doAdminLogin()">Login</button></div><div id="err" style="color:var(--miss);margin-top:8px"></div>');
 }
 async function doAdminLogin(){
   var e=$("a_email").value.trim(),p=$("a_pass").value;
   if(!e||!p){$("err").textContent="Enter email and password.";return}
   var r=await sb.auth.signInWithPassword({email:e,password:p});
   if(r.error){$("err").textContent=r.error.message;return}
-  saveAdminCreds(e,p);
+  clearAdminCreds();
   setSavedMode("admin");
   adminSession=r.data.session;
   close_();
   await cloudLoad();
+}
+async function registerAdminPasskey(){
+  var ADMIN_AUTH_USER_ID="1e65a93a-0e97-44a2-b4eb-c7d04c9a45b0";
+  if(!sb||!adminSession||!adminSession.user||adminSession.user.id!==ADMIN_AUTH_USER_ID){
+    alert("Only the verified EKADHARA Admin account can register an Admin passkey.");
+    return;
+  }
+  if(typeof sb.auth.registerPasskey!=="function"){
+    alert("Passkey API is not available. Check that Supabase JS v2.105.0+ loaded and passkey opt-in is enabled.");
+    return;
+  }
+  try{
+    var result=await sb.auth.registerPasskey();
+    if(result&&result.error)throw result.error;
+    alert("Admin passkey registered successfully on this device. Please test passkey sign-in before removing the temporary password login.");
+  }catch(err){
+    console.error("Admin passkey registration failed:",err);
+    alert("Passkey registration failed: "+(err&&err.message?err.message:"Please try again on a supported HTTPS browser/device."));
+  }
 }
 async function adminLogout(){
   clearAdminCreds();
@@ -2159,7 +2178,7 @@ function topActions(){
    return;
  }
  if(cloudReady && adminSession){
-   t.innerHTML='<button class="btn dashboard-nav-btn" onclick="dashboard()">Dashboard</button><button class="btn dashboard-nav-btn" onclick="completedPage()">Completed</button><button class="btn portal-nav-btn" onclick="portal()">Customer Portal</button><button class="btn logout-nav-btn" onclick="adminLogout()">Logout</button><button class="btn pri add-nav-btn" onclick="custForm()">+ Add customer</button>';
+   t.innerHTML='<button class="btn dashboard-nav-btn" onclick="dashboard()">Dashboard</button><button class="btn dashboard-nav-btn" onclick="completedPage()">Completed</button><button class="btn" onclick="registerAdminPasskey()">Register Passkey</button><button class="btn portal-nav-btn" onclick="portal()">Customer Portal</button><button class="btn logout-nav-btn" onclick="adminLogout()">Logout</button><button class="btn pri add-nav-btn" onclick="custForm()">+ Add customer</button>';
  }else if(cloudReady){
    t.innerHTML='<button class="btn" onclick="portal()">Customer Portal</button><button class="btn" onclick="adminLogin()">Admin Login</button>';
  }else{
@@ -2314,7 +2333,7 @@ function ekaShell(){
   nav.innerHTML=[["home","home","Dashboard","ekaGo('')"],["cust","users","Customers","ekaGo('#customers')"],["coll","layers","Collections","ekaGo('#collections')"],["rep","chart","Reports","ekaGo('#dashboard')"],["done","check","Completed","ekaGo('#completed')"],["set","gear","Settings","backup();ekaClose()"]].map(function(x){return '<a data-k="'+x[0]+'" onclick="'+x[3]+'">'+ekaIc(x[1],22)+'<span>'+x[2]+'</span></a>'}).join("");
   $("ekaFoot").innerHTML='<a onclick="portal()">'+ekaIc("users",18)+'<span>Customer Portal</span></a><a onclick="switchPortalMode()">'+ekaIc("gear",18)+'<span>Switch Portal Role</span></a>'+(cloudReady&&adminSession?'<a onclick="adminLogout()">'+ekaIc("out",18)+'<span>Logout</span></a>':'');
   $("ekaTabs").innerHTML=[["home","home","Home","ekaGo('')"],["cust","users","Customers","ekaGo('#customers')"],["add","plus","","custForm()"],["coll","layers","Collections","ekaGo('#collections')"],["menu","menu","Menu","document.body.classList.toggle('eka-open')"]].map(function(x){return '<a data-k="'+x[0]+'" class="'+(x[0]==="add"?"fab":"")+'" onclick="'+x[3]+'">'+ekaIc(x[1],x[0]==="add"?28:22)+(x[2]?'<span>'+x[2]+'</span>':"")+'</a>'}).join("");
-  $("ekaBar").innerHTML='<div class="eka-gold-slot">'+goldHtml()+'</div><button class="eka-hb" onclick="document.body.classList.toggle(\'eka-open\')" aria-label="Menu">'+ekaIc("menu",26)+'</button><div class="eka-tt"><b id="ekaT"></b><small id="ekaS"></small></div><label class="eka-search">'+ekaIc("search",18)+'<input placeholder="Search customer, mobile or ID..." oninput="ekaSearch(this.value)"></label><button class="eka-bell" aria-label="Alerts" onclick="ekaRemind()">'+ekaIc("bell",20)+'<i></i></button><button class="btn pri eka-add" onclick="custForm()">+ Add</button><div class="eka-me"><i class="av">A</i><span>Admin</span></div>';
+  $("ekaBar").innerHTML='<div class="eka-gold-slot">'+goldHtml()+'</div><button class="eka-hb" onclick="document.body.classList.toggle(\'eka-open\')" aria-label="Menu">'+ekaIc("menu",26)+'</button><div class="eka-tt"><b id="ekaT"></b><small id="ekaS"></small></div><label class="eka-search">'+ekaIc("search",18)+'<input placeholder="Search customer, mobile or ID..." oninput="ekaSearch(this.value)"></label><button class="eka-bell" aria-label="Alerts" onclick="ekaRemind()">'+ekaIc("bell",20)+'<i></i></button>'+(cloudReady&&adminSession?'<button class="btn eka-passkey" onclick="registerAdminPasskey()">Register Passkey</button>':'')+'<button class="btn pri eka-add" onclick="custForm()">+ Add</button><div class="eka-me"><i class="av">A</i><span>Admin</span></div>';
  }
  var h=location.hash,key,t;
  if(h===""||h==="#"){key="home";t=["Dashboard","Welcome back, Admin"]}

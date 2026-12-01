@@ -1532,6 +1532,36 @@ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
     render();
   }
 }
+async function signInAdminPasskey(){
+  var ADMIN_AUTH_USER_ID="1e65a93a-0e97-44a2-b4eb-c7d04c9a45b0";
+  var btn=document.getElementById("adminPasskeyBtn");
+  if(btn){btn.disabled=true;btn.textContent="Waiting for device authentication…";}
+  try{
+    if(!sb||!sb.auth||typeof sb.auth.signInWithPasskey!=="function"){
+      throw new Error("Passkey sign-in is not available. Check the Supabase JS version and Passkey settings.");
+    }
+    var result=await sb.auth.signInWithPasskey();
+    if(result&&result.error)throw result.error;
+    var signedUser=result&&result.data&&result.data.user?result.data.user:(result&&result.data&&result.data.session?result.data.session.user:null);
+    var signedSession=result&&result.data&&result.data.session?result.data.session:null;
+    if(!signedUser||signedUser.id!==ADMIN_AUTH_USER_ID){
+      await sb.auth.signOut();
+      throw new Error("This passkey is not registered to the EKADHARA Admin account.");
+    }
+    adminSession=signedSession;
+    setSavedMode("admin");
+    await cloudLoad();
+    render();
+  }catch(err){
+    console.error("Admin passkey sign-in failed:",err);
+    var msg=err&&err.message?err.message:"Authentication was cancelled or failed.";
+    var errEl=document.getElementById("adminPasskeyError");
+    if(errEl)errEl.textContent=msg;
+    else alert("Admin passkey login failed: "+msg);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="Continue with Face ID / Fingerprint";}
+  }
+}
 function adminLogin(){
   open_('<h2>Admin Login</h2><p style="color:var(--muted);font-size:13px">Temporary password login for first passkey enrollment. Your password will not be saved on this device.</p><div class="fg">'+F("a_email","Admin email","email","",'autocomplete="username"')+F("a_pass","Password","password","","autocomplete=\"current-password\"")+'</div><div class="row"><button class="btn" onclick="switchPortalMode()">Switch Role</button><button class="btn pri sp" onclick="doAdminLogin()">Login</button></div><div id="err" style="color:var(--miss);margin-top:8px"></div>');
 }
@@ -2401,7 +2431,7 @@ function render(){
  var a=$("app");
  if(CUSTOMER_MODE){a.innerHTML=portalView();return}
  if(location.hash==="#portal"){a.innerHTML=portalView();return}
- if(cloudConfigured() && !adminSession){a.innerHTML='<div class="sec" style="max-width:520px;margin:40px auto;text-align:center"><span class="ek-portal-logo ek-admin-gate-logo" aria-label="EKADHARA logo"><svg viewBox="0 0 100 100" role="img" aria-label="EKADHARA emblem" focusable="false"><defs><linearGradient id="ekGoldAdmin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4BD"/><stop offset=".26" stop-color="#FFD65C"/><stop offset=".58" stop-color="#C98218"/><stop offset=".82" stop-color="#F6C84D"/><stop offset="1" stop-color="#FFF1AE"/></linearGradient><linearGradient id="ekGoldAdminShine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF8D9"/><stop offset="1" stop-color="#D99520"/></linearGradient></defs><path d="M74 15C59 5 34 9 20 25 8 39 10 59 24 70" fill="none" stroke="url(#ekGoldAdmin)" stroke-width="4.2" stroke-linecap="round"/><path d="M28 25H68L61 34H43V45H61L55 54H43V66H69L62 76H28V25Z" fill="url(#ekGoldAdmin)" stroke="#FFE8A4" stroke-width="1.1" stroke-linejoin="round"/><path d="M17 70C34 59 50 47 72 25L78 20L75 34" fill="none" stroke="url(#ekGoldAdmin)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="58" width="5" height="10" rx="1" fill="#FFF0A6"/><rect x="60" y="52" width="5" height="16" rx="1" fill="#F5C34D"/><rect x="68" y="45" width="5" height="23" rx="1" fill="#FFF0A6"/><path d="M39 76l8-7 7 5 7-5 7 5-8 8H48z" fill="url(#ekGoldAdminShine)" stroke="#68400D" stroke-width="1.5" stroke-linejoin="round"/><path d="M46 69l5 5m2-1l5 4m2-5l5 4" fill="none" stroke="#68400D" stroke-width="1.6" stroke-linecap="round"/></svg></span><h1 style="font-size:34px">Ekadhara Admin</h1><p>Admin access is protected. Customers should use Customer Portal.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" onclick="adminLogin()">Admin Login</button><button class="btn" onclick="portal()">Customer Portal</button><button class="btn" onclick="switchPortalMode()">Switch Role</button></div></div>';return}
+ if(cloudConfigured() && !adminSession){a.innerHTML='<div class="sec" style="max-width:520px;margin:40px auto;text-align:center"><span class="ek-portal-logo ek-admin-gate-logo" aria-label="EKADHARA logo"><svg viewBox="0 0 100 100" role="img" aria-label="EKADHARA emblem" focusable="false"><defs><linearGradient id="ekGoldAdmin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4BD"/><stop offset=".26" stop-color="#FFD65C"/><stop offset=".58" stop-color="#C98218"/><stop offset=".82" stop-color="#F6C84D"/><stop offset="1" stop-color="#FFF1AE"/></linearGradient><linearGradient id="ekGoldAdminShine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF8D9"/><stop offset="1" stop-color="#D99520"/></linearGradient></defs><path d="M74 15C59 5 34 9 20 25 8 39 10 59 24 70" fill="none" stroke="url(#ekGoldAdmin)" stroke-width="4.2" stroke-linecap="round"/><path d="M28 25H68L61 34H43V45H61L55 54H43V66H69L62 76H28V25Z" fill="url(#ekGoldAdmin)" stroke="#FFE8A4" stroke-width="1.1" stroke-linejoin="round"/><path d="M17 70C34 59 50 47 72 25L78 20L75 34" fill="none" stroke="url(#ekGoldAdmin)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="58" width="5" height="10" rx="1" fill="#FFF0A6"/><rect x="60" y="52" width="5" height="16" rx="1" fill="#F5C34D"/><rect x="68" y="45" width="5" height="23" rx="1" fill="#FFF0A6"/><path d="M39 76l8-7 7 5 7-5 7 5-8 8H48z" fill="url(#ekGoldAdminShine)" stroke="#68400D" stroke-width="1.5" stroke-linejoin="round"/><path d="M46 69l5 5m2-1l5 4m2-5l5 4" fill="none" stroke="#68400D" stroke-width="1.6" stroke-linecap="round"/></svg></span><h1 style="font-size:34px">Ekadhara Admin</h1><p>Sign in securely using your registered device passkey.</p><div class="row" style="justify-content:center;margin-top:16px"><button id="adminPasskeyBtn" class="btn pri" onclick="signInAdminPasskey()">Continue with Face ID / Fingerprint</button></div><div id="adminPasskeyError" style="color:var(--miss);margin-top:12px"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" onclick="adminLogin()">Use password temporarily</button><button class="btn" onclick="portal()">Customer Portal</button><button class="btn" onclick="switchPortalMode()">Switch Role</button></div></div>';return}
  if(location.hash==="#dashboard"){a.innerHTML=dashboardView();return}
  if(location.hash==="#completed"||location.hash.indexOf("#completed/")===0){a.innerHTML=completedView();return}
  if(location.hash==="#portal"){a.innerHTML=portalView();return}

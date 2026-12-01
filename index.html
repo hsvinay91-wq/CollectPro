@@ -838,7 +838,17 @@ body.adm .eka-bar{display:flex;align-items:center;gap:14px;position:sticky;top:0
 .eka-search{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 1 380px;border:1px solid rgba(233,185,73,.4);border-radius:99px;padding:0 14px;background:rgba(255,255,255,.04);color:#B4BDD6}
 .eka-search input{border:0!important;background:none!important;outline:0;padding:10px 0!important;width:100%;font-size:13px}
 .eka-bell{position:relative;background:none;border:0;color:#fff;cursor:pointer}.eka-bell i{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:9px;background:#FF4D5E}
-.eka-add{white-space:nowrap}.eka-me{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff}.eka-me .av{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-style:normal}
+.eka-add{white-space:nowrap}
+.eka-account{position:relative;flex:none}
+.eka-me{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;background:transparent;border:0;cursor:pointer;padding:4px 7px;border-radius:12px}
+.eka-me:hover,.eka-me[aria-expanded="true"]{background:rgba(233,185,73,.13)}
+.eka-me .av{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-style:normal}
+.eka-account-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:120;min-width:210px;padding:8px;border:1px solid rgba(233,185,73,.45);border-radius:14px;background:linear-gradient(160deg,#101d42,#060d22);box-shadow:0 16px 40px rgba(0,0,0,.48)}
+.eka-account-menu[hidden]{display:none}
+.eka-account-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:0;border-radius:9px;background:transparent;color:#F7F2E6;text-align:left;font:600 14px Manrope,sans-serif;cursor:pointer}
+.eka-account-menu button:hover{background:rgba(233,185,73,.14)}
+.eka-account-menu button.logout{color:#FFB5B5}
+.eka-account-menu .menu-divider{height:1px;margin:5px 3px;background:rgba(255,255,255,.12)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
 .kpi{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;border:1px solid;color:#fff}.kpi small{display:block;font-size:14px;color:rgba(255,255,255,.9)}.kpi b{font:700 26px/1.2 Manrope,sans-serif}
 .kpi.k1{background:linear-gradient(135deg,#1457D6,#0A2A74);border-color:#5FA2FF}.kpi.k2{background:linear-gradient(135deg,#8A6414,#2E2108);border-color:#E9B949}.kpi.k3{background:linear-gradient(135deg,#0F9A3F,#054120);border-color:#37E07A}.kpi.k4{background:linear-gradient(135deg,#A8202F,#40080F);border-color:#FF5B6B}
@@ -2356,14 +2366,26 @@ function ekaGo(h){if(h)location.hash=h;else go('');ekaClose()}
 function ekaCur(){return DB.filter(function(c){return c.isActive!==false})}
 function ekaSearch(v){q=String(v||"").toLowerCase();if(location.hash==="#customers"&&$("lst"))list();else location.hash="#customers"}
 function ekaRemind(){var c=ekaCur().filter(function(c){return overdueSummary(c).count>0&&String(c.phone||"").replace(/\D/g,"").length>=10})[0];if(!c){alert("No overdue customers with a phone number.");return}window.open(wa(c,calc(c)),"_blank")}
+function toggleAdminAccountMenu(){
+ var menu=$("ekaAdminAccountMenu"),btn=$("ekaAdminAccountBtn");
+ if(!menu||!btn)return;
+ var opening=menu.hidden;
+ menu.hidden=!opening;
+ btn.setAttribute("aria-expanded",opening?"true":"false");
+}
+function closeAdminAccountMenu(){
+ var menu=$("ekaAdminAccountMenu"),btn=$("ekaAdminAccountBtn");
+ if(menu)menu.hidden=true;
+ if(btn)btn.setAttribute("aria-expanded","false");
+}
 function ekaShell(){
  ekaSprite();goldFetch();document.body.classList.toggle("portal",!!(CUSTOMER_MODE||location.hash==="#portal"));var on=ekaAdm();document.body.classList.toggle("adm",on);if(!on)return;
  var nav=$("ekaNav");
  if(nav&&!nav.innerHTML){
   nav.innerHTML=[["home","home","Dashboard","ekaGo('')"],["cust","users","Customers","ekaGo('#customers')"],["coll","layers","Collections","ekaGo('#collections')"],["rep","chart","Reports","ekaGo('#dashboard')"],["done","check","Completed","ekaGo('#completed')"],["set","gear","Settings","backup();ekaClose()"]].map(function(x){return '<a data-k="'+x[0]+'" onclick="'+x[3]+'">'+ekaIc(x[1],22)+'<span>'+x[2]+'</span></a>'}).join("");
-  $("ekaFoot").innerHTML='<a onclick="portal()">'+ekaIc("users",18)+'<span>Customer Portal</span></a><a onclick="switchPortalMode()">'+ekaIc("gear",18)+'<span>Switch Portal Role</span></a>'+(cloudReady&&adminSession?'<a onclick="adminLogout()">'+ekaIc("out",18)+'<span>Logout</span></a>':'');
+  $("ekaFoot").innerHTML='<a onclick="portal()">'+ekaIc("users",18)+'<span>Customer Portal</span></a>';
   $("ekaTabs").innerHTML=[["home","home","Home","ekaGo('')"],["cust","users","Customers","ekaGo('#customers')"],["add","plus","","custForm()"],["coll","layers","Collections","ekaGo('#collections')"],["menu","menu","Menu","document.body.classList.toggle('eka-open')"]].map(function(x){return '<a data-k="'+x[0]+'" class="'+(x[0]==="add"?"fab":"")+'" onclick="'+x[3]+'">'+ekaIc(x[1],x[0]==="add"?28:22)+(x[2]?'<span>'+x[2]+'</span>':"")+'</a>'}).join("");
-  $("ekaBar").innerHTML='<div class="eka-gold-slot">'+goldHtml()+'</div><button class="eka-hb" onclick="document.body.classList.toggle(\'eka-open\')" aria-label="Menu">'+ekaIc("menu",26)+'</button><div class="eka-tt"><b id="ekaT"></b><small id="ekaS"></small></div><label class="eka-search">'+ekaIc("search",18)+'<input placeholder="Search customer, mobile or ID..." oninput="ekaSearch(this.value)"></label><button class="eka-bell" aria-label="Alerts" onclick="ekaRemind()">'+ekaIc("bell",20)+'<i></i></button>'+(cloudReady&&adminSession?'<button class="btn eka-passkey" onclick="registerAdminPasskey()">Register Passkey</button>':'')+'<button class="btn pri eka-add" onclick="custForm()">+ Add</button><div class="eka-me"><i class="av">A</i><span>Admin</span></div>';
+  $("ekaBar").innerHTML='<div class="eka-gold-slot">'+goldHtml()+'</div><button class="eka-hb" onclick="document.body.classList.toggle(\'eka-open\')" aria-label="Menu">'+ekaIc("menu",26)+'</button><div class="eka-tt"><b id="ekaT"></b><small id="ekaS"></small></div><label class="eka-search">'+ekaIc("search",18)+'<input placeholder="Search customer, mobile or ID..." oninput="ekaSearch(this.value)"></label><button class="eka-bell" aria-label="Alerts" onclick="ekaRemind()">'+ekaIc("bell",20)+'<i></i></button>'+(cloudReady&&adminSession?'<button class="btn eka-passkey" onclick="registerAdminPasskey()">Register Passkey</button>':'')+'<button class="btn pri eka-add" onclick="custForm()">+ Add</button><div class="eka-account"><button type="button" class="eka-me" id="ekaAdminAccountBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleAdminAccountMenu()"><i class="av">A</i><span>Admin</span></button><div class="eka-account-menu" id="ekaAdminAccountMenu" hidden><button type="button" onclick="switchPortalMode();closeAdminAccountMenu()">'+ekaIc("gear",18)+'<span>Switch Portal Role</span></button><div class="menu-divider"></div><button type="button" class="logout" onclick="closeAdminAccountMenu();adminLogout()">'+ekaIc("out",18)+'<span>Logout</span></button></div></div>';
  }
  var h=location.hash,key,t;
  if(h===""||h==="#"){key="home";t=["Dashboard","Welcome back, Admin"]}
